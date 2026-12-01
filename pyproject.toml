@@ -77,7 +77,12 @@ include = ["aperisolve*", "aperisolve_mcp*"]
 # limits[async-redis] allows, coredis<6) caps packaging<26 as a precaution.
 # Without this override the lock cannot leave the vulnerable virtualenv
 # 21.14.5. Drop it once limits accepts coredis 6 (which allows packaging<27).
-override-dependencies = ["packaging>=26.3"]
+# limits 5.8.0 (the latest release) caps its redis extra at redis<8, so without
+# the redis override the resolver keeps redis 8 by dropping Flask-Limiter to
+# 2.3.0, which imports Flask's removed _request_ctx_stack. limits master already
+# raised the bound to redis<9 (alisaifee/limits@bc11f99d); drop the redis
+# override once a limits release ships it.
+override-dependencies = ["packaging>=26.3", "redis>=8"]
 
 [tool.ruff]
 line-length = 100
