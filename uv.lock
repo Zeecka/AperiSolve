@@ -8,7 +8,10 @@ resolution-markers = [
 ]
 
 [manifest]
-overrides = [{ name = "packaging", specifier = ">=26.3" }]
+overrides = [
+    { name = "packaging", specifier = ">=26.3" },
+    { name = "redis", specifier = ">=8" },
+]
 
 [[package]]
 name = "annotated-types"
@@ -58,7 +61,7 @@ source = { editable = "." }
 dependencies = [
     { name = "flask" },
     { name = "flask-babel" },
-    { name = "flask-limiter" },
+    { name = "flask-limiter", extra = ["redis"] },
     { name = "flask-sqlalchemy" },
     { name = "gunicorn" },
     { name = "markdown" },
@@ -644,15 +647,22 @@ wheels = [
 
 [[package]]
 name = "flask-limiter"
-version = "2.3.0"
+version = "4.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "flask" },
     { name = "limits" },
+    { name = "ordered-set" },
+    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a9/37/be941c8409fa41d27c004f5eed67a4aa547b1e1cc594ca0f86076827948d/Flask-Limiter-2.3.0.tar.gz", hash = "sha256:dba3d9f9ed42bb905e64318b62649531ff474dccb3e29a68db42d0da86503ed9", size = 247044, upload-time = "2022-04-11T19:30:40.155Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4e/98/71780be5d1afb941219c4b48d241d4e246e3062b017caa4e79c4dc71314c/flask_limiter-4.1.1.tar.gz", hash = "sha256:ca11608fc7eec43dcea606964ca07c3bd4ec1ae89043a0f67f717899a4f48106", size = 403198, upload-time = "2025-12-06T17:39:00.575Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/5c/d31fcfef1a0e4064240eb2deb1241a56fd428e18dfbf595da798a43852b3/Flask_Limiter-2.3.0-py3-none-any.whl", hash = "sha256:a0a15f7c3365d1ab0e0b72bfc890ecbc1911d9d66f5496be17d32b33b110b270", size = 17476, upload-time = "2022-04-11T19:30:38.742Z" },
+    { url = "https://files.pythonhosted.org/packages/75/7c/9fe9ffc83be199011bb0c6deb82cdcbc5a355601e380581de9dbc30490dd/flask_limiter-4.1.1-py3-none-any.whl", hash = "sha256:e1ae13e06e6b3e39a4902e7d240b901586b25932c2add7bd5f5eeb4bdc11111b", size = 30554, upload-time = "2025-12-06T17:38:59.162Z" },
+]
+
+[package.optional-dependencies]
+redis = [
+    { name = "limits", extra = ["redis"] },
 ]
 
 [[package]]
@@ -965,6 +975,9 @@ wheels = [
 async-redis = [
     { name = "coredis" },
 ]
+redis = [
+    { name = "redis" },
+]
 
 [[package]]
 name = "markdown"
@@ -1222,6 +1235,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/19/14/cf3a6b6448849656e1e5f4e2101f3988dc6789724050096aba1bc5ccf592/opentelemetry_api-1.45.2.tar.gz", hash = "sha256:d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4", size = 73277, upload-time = "2026-10-29T17:29:37.888Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl", hash = "sha256:2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34", size = 60335, upload-time = "2026-10-29T17:29:06.955Z" },
+]
+
+[[package]]
+name = "ordered-set"
+version = "4.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/ca/bfac8bc689799bcca4157e0e0ced07e70ce125193fc2e166d2e685b7e2fe/ordered-set-4.1.0.tar.gz", hash = "sha256:694a8e44c87657c59292ede72891eb91d34131f6531463aab3009191c77364a8", size = 12826, upload-time = "2022-01-26T14:38:56.6Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/55/af02708f230eb77084a299d7b08175cff006dea4f2721074b92cdb0296c0/ordered_set-4.1.0-py3-none-any.whl", hash = "sha256:046e1132c71fcf3330438a539928932caf51ddbc582496833e23de611de14562", size = 7634, upload-time = "2022-01-26T14:38:48.677Z" },
 ]
 
 [[package]]
