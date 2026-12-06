@@ -432,9 +432,10 @@ async function updateRemovalUI(submission_hash, infoData) {
   resultRemovalDiv.innerHTML = "";
 
   try {
-
-    // Extract upload timestamp from first_submission_date
-    const uploadTime = new Date(infoData.first_submission_date).getTime();
+    // Use the submission date (same reference as the backend /remove check),
+    // not first_submission_date which belongs to the Image and never resets
+    // when the same file is re-uploaded as a new submission.
+    const uploadTime = infoData.submission_date * 1000;
     const currentTime = new Date().getTime();
     const ageSeconds = Math.floor((currentTime - uploadTime) / 1000);
     const REMOVAL_MIN_AGE_SECONDS = infoData.removal_min_age_seconds || 300;
