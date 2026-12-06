@@ -87,13 +87,68 @@ directly on the host's public address.
 - **`client_max_body_size` must stay above `MAX_CONTENT_LENGTH`.** nginx's 1 MiB
   default would reject valid uploads with its own 413 before the app ever sees
   them.
-- **`X-Forwarded-For` is passed through, not appended to.** `get_client_ip()`
-  reads the *rightmost* hop, so the usual `$proxy_add_x_forwarded_for` would make
-  that hop the Cloudflare edge IP and put every visitor in a single rate-limit
-  bucket. The vhost forwards `CF-Connecting-IP` instead, falling back to any
-  inbound `X-Forwarded-For`.
+- **`X-Forwarded-For` is set to `$remote_addr`, and only Cloudflare may change
+  `$remote_addr`.** `get_client_ip()` reads the *rightmost* hop, which is the
+  rate-limit key. The usual `$proxy_add_x_forwarded_for` would make that hop the
+  Cloudflare edge IP and put every visitor in a single bucket; forwarding the
+  raw `$http_cf_connecting_ip` header instead lets anyone who reaches the origin
+  directly (it answers on its public IP, bypassing Cloudflare) pick their own
+  key with a forged `CF-Connecting-IP` and walk past every limit. The
+  `realip` module closes both: it rewrites `$remote_addr` from
+  `CF-Connecting-IP` **only** when the connection comes from a Cloudflare range,
+  so a direct client is keyed on its own address.
 
 TLS terminates at Cloudflare; the origin speaks plain HTTP on :80.
+
+### Trusting Cloudflare, and only Cloudflare
+
+Two pieces, both generated from Cloudflare's published ranges
+(<https://www.cloudflare.com/ips/>; re-run when they change), in the
+`http {}` context:
+
+```sh
+V4=$(curl -fsS https://www.cloudflare.com/ips-v4)
+V6=$(curl -fsS https://www.cloudflare.com/ips-v6)
+{
+  # realip: $remote_addr <- CF-Connecting-IP, only when the peer is Cloudflare.
+  for ip in $V4 $V6; do echo "set_real_ip_from $ip;"; done
+  echo "real_ip_header CF-Connecting-IP;"
+  # $from_cloudflare: 1 when the TCP peer itself is Cloudflare (or loopback).
+  echo 'geo $realip_remote_addr $from_cloudflare {'
+  echo '    default 0;'
+  echo '    127.0.0.0/8 1;'
+  echo '    ::1 1;'
+  for ip in $V4 $V6; do echo "    $ip 1;"; done
+  echo '}'
+} | sudo tee /etc/nginx/conf.d/cloudflare.conf
+```
+
+and a snippet, `/etc/nginx/snippets/cloudflare-only.conf`:
+
+```nginx
+if ($from_cloudflare = 0) { return 444; }
+```
+
+In every server block that is served through Cloudflare, include the snippet
+right after `server_name`, and in every `location` of `aperisolve.conf` that
+proxies to the app or to MCP, forward the recovered address:
+
+```nginx
+include snippets/cloudflare-only.conf;
+...
+proxy_set_header X-Forwarded-For $remote_addr;
+```
+
+The guard closes the direct path (a request to the origin IP gets its
+connection closed, like an unknown host), and `realip` makes the key
+trustworthy for what is left. The guard lives in nginx rather than in the
+firewall because the firewall cannot tell vhosts apart: a host that also
+serves a site *without* Cloudflare in front (its own TLS on 443, ACME on 80)
+has to keep 80/443 open to everyone.
+
+Check from outside the CDN: a request straight to the origin IP with
+`Host: aperisolve.com` must fail with an empty reply (`curl` exit 52), over
+IPv4 and IPv6, while every public name still answers through Cloudflare.
 
 ### The `/mcp/` location (MCP endpoint)
 
@@ -108,8 +163,10 @@ Declare the shared zone once, in the `http {}` context (`nginx.conf`):
 ```nginx
 # 30 requests/minute per client IP, matching MCP_LIMIT_HEAVY. The MCP server
 # enforces per-tool quotas of its own; this only absorbs floods before Python
-# sees them.
-limit_req_zone $http_cf_connecting_ip zone=mcp:10m rate=30r/m;
+# sees them. Keyed on the realip-recovered address. nginx refuses to change the
+# key of an existing zone on reload, hence the new name (the old `mcp` zone was
+# keyed on the raw CF-Connecting-IP header).
+limit_req_zone $binary_remote_addr zone=mcp_ip:10m rate=30r/m;
 ```
 
 Then, inside the `aperisolve.conf` server block:
@@ -129,10 +186,9 @@ location /mcp {
     proxy_redirect http://$host/ https://$host/;
 
     # Same rule as the main vhost: get_client_ip() and the MCP limiter both
-    # read the RIGHTMOST hop, so forward Cloudflare's client IP as that hop
-    # rather than using $proxy_add_x_forwarded_for, which would append the
-    # edge IP and put every agent in one bucket.
-    proxy_set_header X-Forwarded-For $http_cf_connecting_ip;
+    # read the RIGHTMOST hop, so forward the client IP that the realip module
+    # recovered from Cloudflare (and only from Cloudflare) as that hop.
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header Host $host;
 
     # Streamable HTTP sends SSE; buffering would hold the stream until it ends.
@@ -148,7 +204,7 @@ location /mcp {
     # the JSON-RPC envelope. Keep this above that, as for the main location.
     client_max_body_size 8m;
 
-    limit_req zone=mcp burst=20 nodelay;
+    limit_req zone=mcp_ip burst=20 nodelay;
 }
 ```
 
@@ -158,7 +214,7 @@ decorators, which still apply because the MCP service forwards the end client's
 IP onward to `web`. See `aperisolve_mcp/limits.py` for the split.
 
 Two lines above are load-bearing for the quotas, not just for the logs. The
-`proxy_set_header X-Forwarded-For $http_cf_connecting_ip` **overwrite** is what
+`proxy_set_header X-Forwarded-For $remote_addr` **overwrite** is what
 makes the per-IP buckets real: the service keys on the rightmost hop, so a
 client that reaches the port directly supplies its own key. Measured against
 the shipped limiter, a caller rotating a forged header gets 12 of 12 `analyze`
