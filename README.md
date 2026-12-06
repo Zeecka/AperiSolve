@@ -230,6 +230,18 @@ Thanks to contributors:
 - [aradhyacp](https://github.com/aradhyacp)
 - [Philip Zimmermann](https://github.com/Philip-Zimmermann)
 - [abneeeees](https://github.com/abneeeees)
+- [0xSysR3ll](https://github.com/0xSysR3ll)
+- [0xlildoudou](https://github.com/0xlildoudou)
+- [RMI78](https://github.com/RMI78)
+- [Creased](https://github.com/Creased)
+- [Maltemo](https://github.com/Maltemo)
+- [MintOcha](https://github.com/MintOcha)
+- [Mzrbt](https://github.com/Mzrbt)
+- [SuppliedOrange](https://github.com/SuppliedOrange)
+- [aquilla12](https://github.com/aquilla12)
+- [rustykiddie](https://github.com/rustykiddie)
+- [st4rburn](https://github.com/st4rburn)
+- [ustr](https://github.com/ustr)
 
 Thanks to the open-source community:
 [binwalk](https://github.com/ReFirmLabs/binwalk), [exiftool](https://exiftool.org/), [GraphicsMagick identify](http://www.graphicsmagick.org/identify.html), [foremost](https://foremost.sourceforge.net/), [jsteg](https://github.com/lukechampine/jsteg), [jphide/jpseek](https://github.com/h3xx/jphs), [openstego](https://www.openstego.com/), [outguess](https://www.rbcafe.com/software/outguess/), [pcrt](https://github.com/sherlly/PCRT), [pngcheck](https://www.libpng.org/pub/png/apps/pngcheck.html), [steghide](https://steghide.sourceforge.net/), [strings](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/strings.html), [zsteg](https://github.com/zed-0xff/zsteg), ...
