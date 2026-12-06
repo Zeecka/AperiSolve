@@ -133,6 +133,19 @@ def test_duplicate_upload_returns_same_hash_without_second_enqueue(
         assert UploadLog.query.count() == 2
 
 
+def test_renamed_upload_is_deduplicated(
+    client: FlaskClient,
+    enqueue_calls: list[EnqueueCall],
+) -> None:
+    """Same bytes under another name hit the cache: no second analysis."""
+    png = _png_bytes()
+    first = _post_image(client, png, "tiny.png")
+    second = _post_image(client, png, "renamed.png")
+
+    assert second.get_json()["submission_hash"] == first.get_json()["submission_hash"]
+    assert len(enqueue_calls) == 1
+
+
 def test_upload_without_extension_stores_as_bin(
     app: Flask,
     client: FlaskClient,
