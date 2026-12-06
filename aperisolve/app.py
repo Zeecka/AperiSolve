@@ -415,9 +415,10 @@ def _upload_image(app: Flask) -> tuple[Response, int]:
     img_hash = hashlib.md5(image_data, usedforsecurity=False).hexdigest()
     image_name = f"{img_hash}.{_normalize_extension(image.filename)}"
 
+    # The filename stays out of the hash: no analyzer reads it, so renaming the
+    # same bytes must hit the cache instead of queueing a full re-analysis.
     submission_data = (
         image_data
-        + image.filename.encode()
         + (password.encode() if password else b"")
         + (b"deep_analysis" if deep_analysis else b"")
     )

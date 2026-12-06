@@ -1,19 +1,56 @@
 """Base Analyzer class for image analysis tools."""
 
 import asyncio
+import contextlib
 import fcntl
 import json
 import os
+import signal
 import threading
 from abc import ABC
 from pathlib import Path
-from shutil import rmtree
+from shutil import rmtree, which
 from subprocess import CompletedProcess
 from typing import Any, ClassVar, overload
 
-from aperisolve.config import SUBPROCESS_TIMEOUT
+from aperisolve.config import MAX_JOB_DISK, MAX_JOB_FILES, SUBPROCESS_TIMEOUT
 
 _thread_lock = threading.Lock()
+
+# Seconds between two measurements of a job's result folder while a tool runs.
+DISK_POLL_INTERVAL = 0.5
+
+# util-linux prlimit caps every file a tool writes just past the job budget
+# (RLIMIT_FSIZE, inherited by its children), so a single file cannot outrun
+# the polling below. Absent outside Linux; the poll still bounds the job.
+_PRLIMIT = which("prlimit")
+
+
+class DiskBudgetExceededError(OSError):
+    """An analysis job outgrew MAX_JOB_DISK or MAX_JOB_FILES."""
+
+
+def job_disk_usage(path: Path) -> tuple[int, int]:
+    """Return (apparent bytes, entries) under ``path``, tolerating concurrent deletes."""
+    size = entries = 0
+    for root, dirs, files in path.walk():
+        entries += len(dirs) + len(files)
+        for name in files:
+            with contextlib.suppress(OSError):
+                size += (root / name).lstat().st_size
+    return size, entries
+
+
+def check_disk_budget(path: Path) -> None:
+    """Raise DiskBudgetExceededError when ``path`` is over the job budget."""
+    size, entries = job_disk_usage(path)
+    if size > MAX_JOB_DISK or entries > MAX_JOB_FILES:
+        msg = (
+            f"Analysis output exceeded the disk budget "
+            f"({MAX_JOB_DISK // 2**20} MiB / {MAX_JOB_FILES} files); output discarded"
+        )
+        raise DiskBudgetExceededError(msg)
+
 
 # Every analyzer subprocess gets this environment, not the worker's own:
 # a popped C tool (binwalk, jpseek, ...) must not inherit DB_URI, REDIS_URL,
@@ -45,6 +82,31 @@ def python_subprocess_error(stderr: str, fallback: str) -> str:
     """
     lines = [line for line in stderr.splitlines() if line.strip()]
     return lines[-1].strip() if lines else fallback
+
+
+async def _read_capped(stream: asyncio.StreamReader) -> str:
+    """Drain ``stream``, keeping at most MAX_CAPTURED_OUTPUT bytes."""
+    chunks: list[bytes] = []
+    total = 0
+    truncated = False
+    while chunk := await stream.read(65536):
+        take = chunk[: max(0, MAX_CAPTURED_OUTPUT - total)]
+        if take:
+            chunks.append(take)
+            total += len(take)
+        if len(take) < len(chunk):
+            truncated = True
+    text = b"".join(chunks).decode("utf-8", errors="replace")
+    if truncated:
+        text += "\n[output truncated]"
+    return text
+
+
+async def _watch_disk(path: Path) -> None:
+    """Raise DiskBudgetExceededError as soon as ``path`` is over budget."""
+    while True:
+        await asyncio.sleep(DISK_POLL_INTERVAL)
+        check_disk_budget(path)
 
 
 # All concrete analyzer classes, registered automatically on class creation.
@@ -116,48 +178,55 @@ class SubprocessAnalyzer(ABC):
     ) -> CompletedProcess[str]:
         """Run a subprocess command."""
 
-        async def _read_capped(stream: asyncio.StreamReader) -> str:
-            chunks: list[bytes] = []
-            total = 0
-            truncated = False
-            while chunk := await stream.read(65536):
-                take = chunk[: max(0, MAX_CAPTURED_OUTPUT - total)]
-                if take:
-                    chunks.append(take)
-                    total += len(take)
-                if len(take) < len(chunk):
-                    truncated = True
-            text = b"".join(chunks).decode("utf-8", errors="replace")
-            if truncated:
-                text += "\n[output truncated]"
-            return text
-
         async def _run() -> CompletedProcess[str]:
+            # One byte over the budget, so a file stopped by the cap still
+            # trips check_disk_budget instead of sitting exactly at the limit.
+            limit = [_PRLIMIT, f"--fsize={MAX_JOB_DISK + 1}", "--"] if _PRLIMIT else []
             process = await asyncio.create_subprocess_exec(
+                *limit,
                 *cmd,
                 cwd=str(cwd) if cwd is not None else None,
                 env=SUBPROCESS_ENV,
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
+                # Own process group, so a kill also reaches the helpers a tool
+                # spawns (binwalk -> unzip), which would otherwise keep writing.
+                start_new_session=True,
             )
             if process.stdout is None or process.stderr is None:
                 msg = "Subprocess pipes were not created"
                 raise RuntimeError(msg)
-            try:
-                stdout, stderr, _ = await asyncio.wait_for(
-                    asyncio.gather(
-                        _read_capped(process.stdout),
-                        _read_capped(process.stderr),
-                        process.wait(),
-                    ),
-                    timeout=SUBPROCESS_TIMEOUT,
-                )
-            except TimeoutError:
-                process.kill()
+            work = asyncio.ensure_future(
+                asyncio.gather(
+                    _read_capped(process.stdout),
+                    _read_capped(process.stderr),
+                    process.wait(),
+                ),
+            )
+            watch = asyncio.ensure_future(_watch_disk(self.output_dir))
+            done, _ = await asyncio.wait(
+                {work, watch},
+                timeout=SUBPROCESS_TIMEOUT,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            watch.cancel()
+            if work not in done:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(process.pid, signal.SIGKILL)
+                work.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await work
                 await process.wait()
+                if watch in done and (exc := watch.exception()) is not None:
+                    raise exc
                 msg = f"Command timed out after {SUBPROCESS_TIMEOUT}s: {cmd[0]}"
-                raise TimeoutError(msg) from None
+                raise TimeoutError(msg)
+            with contextlib.suppress(asyncio.CancelledError):
+                await watch
+            stdout, stderr, _ = work.result()
+            # Whatever the tool wrote after the last poll still counts.
+            check_disk_budget(self.output_dir)
             returncode = process.returncode
             if returncode is None:
                 msg = "Subprocess exited without a return code"
@@ -287,6 +356,12 @@ class SubprocessAnalyzer(ABC):
                     break
                 result = self.get_results(password)
             self.update_result(result)
+        except DiskBudgetExceededError as e:
+            # Attacker-controlled and expected: record it, drop what this tool
+            # extracted, and keep it out of Sentry (no re-raise).
+            rmtree(self.get_extracted_dir(), ignore_errors=True)
+            (self.output_dir / f"{self.name}.7z").unlink(missing_ok=True)
+            self.update_result({"status": "error", "error": str(e)})
         except (RuntimeError, ValueError, OSError, TimeoutError) as e:
             self.update_result({"status": "error", "error": str(e)})
             raise

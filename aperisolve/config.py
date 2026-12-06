@@ -32,6 +32,14 @@ MAX_PENDING_TIME = _int_env("MAX_PENDING_TIME", 600)  # 10 minutes by default
 # job to fit inside JOB_TIMEOUT.
 SUBPROCESS_TIMEOUT = _int_env("SUBPROCESS_TIMEOUT", max(60, MAX_PENDING_TIME // 2))
 
+# Disk budget of one analysis job: its whole result folder, all analyzers
+# together. Untrusted uploads can be decompression bombs (binwalk hands archive
+# members to unzip/tar, which ignore its --size/--count caps), so a tool whose
+# job outgrows either bound is killed with its children and its outputs
+# discarded. The heaviest legitimate job measured is ~480 MB (12 Mpx image).
+MAX_JOB_DISK = _int_env("MAX_JOB_DISK", 1024**3)  # 1 GiB by default
+MAX_JOB_FILES = _int_env("MAX_JOB_FILES", 5000)
+
 # RQ kills the analysis job after this; headroom over the analyzer budget so
 # analyzers time out (and record their error) before RQ kills the job mid-write.
 JOB_TIMEOUT = MAX_PENDING_TIME + 60
