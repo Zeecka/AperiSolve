@@ -95,15 +95,8 @@ The cheatsheet is **not** a wiki page — it is a standalone page served by
   for the command and a link to its tool, and download the whole tree as PNG or
   PDF.
 - The map's SVG, its tooltip data (`decision-tree.json`) and the editable
-  Excalidraw scene are all generated from one model. Edit the `BRANCHES` list in
-  `scripts/gen_decision_tree.py`, then regenerate:
-
-  ```console
-  $ python scripts/gen_decision_tree.py
-  ```
-
-  Commit the regenerated `aperisolve/static/img/cheatsheet/decision-tree.*`
-  artifacts alongside the script change.
+  Excalidraw scene are committed under `aperisolve/static/img/cheatsheet/`;
+  keep the three in sync when you change the tree.
 
 ### 🌍 Translations
 
@@ -115,7 +108,7 @@ Portuguese. Machine-translated drafts are welcome; native review even more so.
   translatable strings in templates/Python, refresh and recompile:
 
   ```console
-  $ pybabel extract -F babel.cfg -o messages.pot .
+  $ pybabel extract -F pyproject.toml -o messages.pot .
   $ pybabel update --ignore-obsolete -i messages.pot -d aperisolve/translations
   $ pybabel compile -d aperisolve/translations
   ```
@@ -179,25 +172,12 @@ uv sync --extra dev
 
 ### Running Tools Manually
 
-**Option 1 - Bash script (no pre-commit file needed)**
-
-Run this script [lint.sh](lint.sh) at the project root folder.
-
-```
-🧹 Running Ruff lint checks...
-🎨 Running Ruff format checks...
-🔍 Running ty type checks...
-🧪 Running pytest...
-
-✅ All checks passed!
-```
-
-Equivalent manual commands:
+The same checks CI runs (`.github/workflows/lint.yml`):
 
 ```bash
 ruff check .
 ruff format . --check
-ty check aperisolve
+ty check aperisolve aperisolve_mcp
 pytest -q
 ```
 

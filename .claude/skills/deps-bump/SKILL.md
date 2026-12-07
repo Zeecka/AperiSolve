@@ -102,7 +102,7 @@ Do not end the run while `deploy` is queued or running. A tag run takes about
 
 ## 8. Verify production
 ```sh
-scripts/prod-smoke.sh <X.Y.Z>
+.claude/skills/deps-bump/prod-smoke.sh <X.Y.Z>
 ```
 It checks the home page version, MCP `initialize` (`serverInfo.version`), and a
 real upload → analysis → `/result`, with 3 attempts 60 s apart. Exit 0 = done.
@@ -117,7 +117,7 @@ real upload → analysis → `/result`, with 3 attempts 60 s apart. Exit 0 = don
   api "/actions/workflows/release.yml/runs?branch=<previous X.Y.Z>&event=push"   # its run id
   api "/actions/runs/<old id>/rerun" -X POST
   ```
-  Watch it as in step 7, then `scripts/prod-smoke.sh <previous X.Y.Z>`. GitHub
+  Watch it as in step 7, then `.claude/skills/deps-bump/prod-smoke.sh <previous X.Y.Z>`. GitHub
   refuses reruns of runs older than 30 days; if that happens, say so — prod
   needs a manual redeploy.
 - In every failure case: report what broke, with the failing job URL and log

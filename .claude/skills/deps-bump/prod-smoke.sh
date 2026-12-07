@@ -1,7 +1,7 @@
 #!/bin/sh
 # Post-deploy smoke test of a running Aperi'Solve instance.
 #
-#   scripts/prod-smoke.sh <version> [base-url]
+#   .claude/skills/deps-bump/prod-smoke.sh <version> [base-url]
 #
 # Checks, in order:
 #   1. the home page shows "v.<version>";

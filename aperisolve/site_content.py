@@ -1,9 +1,9 @@
 """Deployment-local site content that is not shipped in the public image.
 
 The ``aperisolve/site_content/`` directory is excluded from the Docker build
-context (see ``.dockerignore``) and bind-mounted only on the hosted deployment
-(``compose.prod.yml``). Self-hosted images therefore have no such directory, so
-every helper here returns ``None`` and the templates render nothing.
+context (see ``.dockerignore``); a deployment that wants it bind-mounts it at
+``/app/aperisolve/site_content``. Without that mount there is no such directory,
+so every helper here returns ``None`` and the templates render nothing.
 
 Currently this backs a small promotional banner shown on the home and result
 pages. Content is authored as Markdown in ``site_content/promo/<lang>.md`` with

@@ -71,6 +71,15 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["aperisolve*", "aperisolve_mcp*"]
 
+# `pybabel extract -F pyproject.toml` (Babel >= 2.15 reads this table).
+[[tool.babel.mappings]]
+method = "python"
+pattern = "aperisolve/**.py"
+
+[[tool.babel.mappings]]
+method = "jinja2"
+pattern = "aperisolve/templates/**.html"
+
 [tool.uv]
 # Every virtualenv release that fixes its open advisories (>=21.14.9, pulled in
 # by pre-commit) requires packaging>=26.3, but every coredis 5.x (the newest
@@ -111,12 +120,9 @@ ignore = ["CPY001", "D203", "D213"]
 [tool.ruff.lint.per-file-ignores]
 # Tests use asserts, magic values and env setup before imports by design.
 "tests/*" = ["S101", "INP001", "PLR2004", "E402"]
-# Dev-only generator scripts: print output, layout magic numbers, and lighter
-# annotation/docstring requirements are fine for standalone tooling.
-"scripts/*" = ["T201", "INP001", "PLR2004", "PLR0913", "PLR0917", "ANN", "D", "COM812"]
 # Security-review probes (docs/security/*-probe.py): standalone attack scripts
-# kept next to the review that cites their output. Same shape as scripts/, plus
-# the rules a probe exists to break -- it prints findings, subprocesses itself to
+# kept next to the review that cites their output. Print output, magic numbers,
+# light annotations/docstrings, plus the rules a probe exists to break -- it prints findings, subprocesses itself to
 # measure memory, catches bare Exception to report whatever escapes a handler,
 # and builds deliberately hostile inputs.
 "docs/security/*" = [

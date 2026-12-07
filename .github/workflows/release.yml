@@ -136,6 +136,7 @@ jobs:
             cat .env.example | grep -vE '^(PROJECT_VERSION|REDIS_PASSWORD)=' > .env
             cat <<EOF >> .env
             PROJECT_VERSION=${{ github.ref_name }}
+            IMAGE_TAG=${{ github.ref_name }}
             WEB_APP_PORT=${{ vars.WEB_APP_PORT }}
             MAX_CONTENT_LENGTH=${{ vars.MAX_CONTENT_LENGTH }}
             MAX_PENDING_TIME=${{ vars.MAX_PENDING_TIME }}
@@ -159,11 +160,10 @@ jobs:
             SENTRY_ENVIRONMENT=${{ vars.SENTRY_ENVIRONMENT }}
             EOF
 
-            # compose.prod.yml bind-mounts deployment-local site content
-            # (promo banner, ...) kept out of the public image; it is applied
-            # only here, never for self-hosted `docker compose up`.
-            docker compose -f compose.yml -f compose.prod.yml pull
+            # IMAGE_TAG pins prod to this tag's image (a rerun of an older
+            # tag's run is the rollback); three single-job workers (ZEL-446).
+            docker compose pull
             # No -v here: volumes hold the database and stored results.
-            docker compose -f compose.yml -f compose.prod.yml down
-            docker compose -f compose.yml -f compose.prod.yml up -d
+            docker compose down
+            docker compose up -d --scale worker=3
             docker image prune -f

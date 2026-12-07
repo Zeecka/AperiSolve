@@ -20,14 +20,13 @@ Production deployment is **tag-driven**. Nothing deploys on a push to
    - SSHes to the production server (`PROD_SSH_*` secrets), regenerates
      `.env` from `.env.example` plus the repository's Actions
      variables/secrets (ports, limits, ads, Sentry, database, ...);
-   - runs `docker compose -f compose.yml -f compose.prod.yml
-     pull && ... down && ... up -d` (never `down -v`: the volumes hold the
-     database and results). The `compose.prod.yml` overlay bind-mounts
-     deployment-local site content (see below); self-hosters run the stock
-     `compose.yml` alone.
+   - runs `docker compose pull && docker compose down && docker compose up
+     -d --scale worker=3` (never `down -v`: the volumes hold the database and
+     results). `IMAGE_TAG=<tag>` in `.env` pins the app services to the tag's
+     image; self-hosters leave it unset and get `:latest`.
 
 The compose stack runs nine services: `web` (gunicorn), `worker` (RQ; one
-container by default, three replicas on prod via `compose.prod.yml` --
+container by default, three replicas on prod via `--scale worker=3` --
 `aperisolve-worker-1..3`, each capped at 2 cores / 2 GiB, see ZEL-446),
 `cron` (RQ cron scheduler driving the retention cleanup), `initdb`
 (one-shot), `postgres`, `redis`, `rqdashboard` bound to
@@ -239,18 +238,14 @@ That directory is:
 
 - **excluded from the image** via `.dockerignore`, so the published
   `ghcr.io/zeecka/aperisolve` image never contains it;
-- **bind-mounted read-only on production** via `compose.prod.yml`, which the
-  deploy step layers on top of `compose.yml`.
+- **not mounted by `compose.yml`** -- to use it, add a read-only bind mount
+  `./aperisolve/site_content:/app/aperisolve/site_content:ro` to `web`.
 
-Content committed there reaches the server through the deploy step's
-`git checkout` and stays version-controlled. Self-hosted instances have no such
-directory, and every loader in `aperisolve/site_content.py` returns `None`, so
-their templates render nothing.
+Without the mount every loader in `aperisolve/site_content.py` returns `None`,
+so the templates render nothing.
 
-**No content is committed today** — the directory does not exist in git, the
-bind mount resolves to an empty directory and nothing extra renders on
-aperisolve.com either. What the loader supports is a promo banner on the home
-and result pages: drop `site_content/promo/<lang>.md` (Markdown, English
+**No content is committed today** and nothing extra renders on aperisolve.com.
+What the loader supports is a promo banner on the home and result pages: drop `site_content/promo/<lang>.md` (Markdown, English
 `en.md` fallback) and it appears. The rendered HTML is cached per language and
 re-rendered when the file's mtime changes, so editing it on the server takes
 effect on the next request. To add a prod-only wiki page, standalone route,

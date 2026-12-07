@@ -7,7 +7,7 @@ The landing page renders markdown from ``cheatsheet_content/<lang>/cheatsheet.md
 (English fallback), reusing the wiki's markdown pipeline. The map page inlines the
 committed decision-tree SVG — so hover, keyboard-focus and export handlers can
 attach to it — together with its JSON model (the tooltip text). Both artifacts
-are produced by ``scripts/gen_decision_tree.py``.
+are committed under ``static/img/cheatsheet/``.
 """
 
 from dataclasses import dataclass
