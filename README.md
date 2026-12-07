@@ -154,18 +154,9 @@ AdSense script and placement is left to Auto ads.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    browser([Browser]) --> web
-    client([MCP client]) --> mcp
-    mcp -->|HTTP API| web
-    web -->|enqueue| redis[(redis)]
-    redis --> worker
-    cron -->|scheduled jobs| redis
-    web --> postgres[(postgres)]
-    worker --> postgres
-    initdb -.->|one-shot setup| postgres
-```
+![AperiSolve architecture: clients, web services, background jobs and data stores](docs/architecture.svg)
+
+<sub>Drawn with Excalidraw; the SVG embeds the scene, so it opens for editing at excalidraw.com.</sub>
 
 The stack runs as Docker Compose services:
 
