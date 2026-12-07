@@ -27,6 +27,7 @@ class DecomposerAnalyzer(SubprocessAnalyzer):
         _ = password
         cmd = [
             sys.executable,
+            "-I",  # keep the cwd (output_dir) off sys.path
             "-m",
             "aperisolve.analyzers.decomposer",
             str(self.input_img),

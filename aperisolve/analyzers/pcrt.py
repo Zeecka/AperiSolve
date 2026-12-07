@@ -23,6 +23,7 @@ class PCRTAnalyzer(SubprocessAnalyzer):
         _ = password
         cmd = [
             sys.executable,
+            "-I",  # keep the cwd (output_dir) off sys.path
             "-m",
             "aperisolve.analyzers.pcrt",
             str(self.input_img),
