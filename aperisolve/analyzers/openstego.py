@@ -4,6 +4,15 @@ from pathlib import Path
 
 from .base_analyzer import SubprocessAnalyzer
 
+# The jar is called directly, not through the Debian `openstego` wrapper: the
+# wrapper runs `java ... -jar openstego.jar $*` unquoted, which re-splits the
+# argv, so a password such as "x -xf ../../a.py" became extra CLI options.
+OPENSTEGO_JAR = "/usr/share/openstego/lib/openstego.jar"
+# Without -xf, OpenStego writes to <-xd>/<filename stored in the image>,
+# unsanitised: a stored name like "../../tmp/.config/binwalk/plugins/x.py"
+# escapes the extraction dir (GHSA-r825-jq67-xr2r). A fixed name closes that.
+EXTRACTED_NAME = "extracted.bin"
+
 
 class OpenStegoAnalyzer(SubprocessAnalyzer):
     """Analyzer for openstego."""
@@ -28,8 +37,9 @@ class OpenStegoAnalyzer(SubprocessAnalyzer):
         algorithms = ["AES128", "AES256"]
         algo = algorithms[self.algo]
         self.algo += 1
-        cmd = ["openstego", "extract", "-a", "randomlsb", "--cryptalgo", algo, "-sf"]
-        cmd += [self.img, "-xd", str(self.get_extracted_dir()), "-p", password]
+        cmd = ["java", "-Xmx1024m", "-jar", OPENSTEGO_JAR, "extract"]
+        cmd += ["-a", "randomlsb", "--cryptalgo", algo, "-sf", self.img]
+        cmd += ["-xd", str(self.get_extracted_dir()), "-xf", EXTRACTED_NAME, "-p", password]
         return cmd
 
     def is_error(self, returncode: int, stdout: str, stderr: str, *, zip_exist: bool) -> bool:
