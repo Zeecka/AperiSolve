@@ -65,7 +65,7 @@ still private.
 
 ## 5. Release and verify
 `deps-bump` steps 6-9: patch release, watch `release.yml` to the end of
-`deploy`, then `scripts/prod-smoke.sh <X.Y.Z>`; roll back on failure. Release
+`deploy`, then `.claude/skills/deps-bump/prod-smoke.sh <X.Y.Z>`; roll back on failure. Release
 notes: a `## Security fix` heading, a user-level description of the fix, the
 GHSA id, thanks to the reporter, and the compare link.
 
