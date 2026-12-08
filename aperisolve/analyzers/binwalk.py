@@ -15,6 +15,11 @@ class BinwalkAnalyzer(SubprocessAnalyzer):
     name = "binwalk"
     has_archive = True
     display_order = 50
+    # --matryoshka re-scans everything it extracts, ~0.4 s per MiB: a ~100 KB
+    # xz that inflates to 700 MB held a worker for ~290 s. Over this budget
+    # binwalk is stopped and reported as a normal analyzer error (worst case
+    # ~26 s of scan below it).
+    max_job_disk = 64 * 2**20
 
     def __init__(self, input_img: Path, output_dir: Path) -> None:
         """Initialize the binwalk analyzer."""
