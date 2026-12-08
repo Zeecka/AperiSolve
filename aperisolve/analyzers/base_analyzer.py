@@ -41,13 +41,14 @@ def job_disk_usage(path: Path) -> tuple[int, int]:
     return size, entries
 
 
-def check_disk_budget(path: Path) -> None:
+def check_disk_budget(path: Path, limit: int | None = None) -> None:
     """Raise DiskBudgetExceededError when ``path`` is over the job budget."""
+    limit = min(limit or MAX_JOB_DISK, MAX_JOB_DISK)
     size, entries = job_disk_usage(path)
-    if size > MAX_JOB_DISK or entries > MAX_JOB_FILES:
+    if size > limit or entries > MAX_JOB_FILES:
         msg = (
             f"Analysis output exceeded the disk budget "
-            f"({MAX_JOB_DISK // 2**20} MiB / {MAX_JOB_FILES} files); output discarded"
+            f"({limit // 2**20} MiB / {MAX_JOB_FILES} files); output discarded"
         )
         raise DiskBudgetExceededError(msg)
 
@@ -102,11 +103,11 @@ async def _read_capped(stream: asyncio.StreamReader) -> str:
     return text
 
 
-async def _watch_disk(path: Path) -> None:
+async def _watch_disk(path: Path, limit: int | None) -> None:
     """Raise DiskBudgetExceededError as soon as ``path`` is over budget."""
     while True:
         await asyncio.sleep(DISK_POLL_INTERVAL)
-        check_disk_budget(path)
+        check_disk_budget(path, limit)
 
 
 # All concrete analyzer classes, registered automatically on class creation.
@@ -125,6 +126,8 @@ class SubprocessAnalyzer(ABC):
     - ``needs_password``: the tool receives the submission password.
     - ``deep_only``: only run when the user requests a deep analysis.
     - ``display_order``: frontend rendering position (lower renders first).
+    - ``max_job_disk``: tighter disk budget in bytes than MAX_JOB_DISK, for tools
+      whose cost grows with what they write (binwalk re-scans its own output).
     - ``register``: opt-out flag for templates/abstract intermediates.
     - ``accepts``: file-type gate — empty runs on any file; else runs iff
       ``accepts & detected.tags`` is non-empty (see ``aperisolve.filetype``).
@@ -135,6 +138,7 @@ class SubprocessAnalyzer(ABC):
     needs_password: ClassVar[bool] = False
     deep_only: ClassVar[bool] = False
     display_order: ClassVar[int] = 1000
+    max_job_disk: ClassVar[int | None] = None
     register: ClassVar[bool] = True
     # Tools with several command variants (e.g. OpenStego's two crypt
     # algorithms) set this >1; ``analyze`` re-runs ``get_results`` while the
@@ -182,7 +186,8 @@ class SubprocessAnalyzer(ABC):
             # One byte over the budget, so a file stopped by the cap still
             # trips check_disk_budget instead of sitting exactly at the limit.
             # --core=0: a crashing parser must not drop a core dump in the job.
-            limit = [_PRLIMIT, f"--fsize={MAX_JOB_DISK + 1}", "--core=0", "--"] if _PRLIMIT else []
+            disk = min(self.max_job_disk or MAX_JOB_DISK, MAX_JOB_DISK)
+            limit = [_PRLIMIT, f"--fsize={disk + 1}", "--core=0", "--"] if _PRLIMIT else []
             process = await asyncio.create_subprocess_exec(
                 *limit,
                 *cmd,
@@ -205,7 +210,7 @@ class SubprocessAnalyzer(ABC):
                     process.wait(),
                 ),
             )
-            watch = asyncio.ensure_future(_watch_disk(self.output_dir))
+            watch = asyncio.ensure_future(_watch_disk(self.output_dir, self.max_job_disk))
             done, _ = await asyncio.wait(
                 {work, watch},
                 timeout=SUBPROCESS_TIMEOUT,
@@ -227,7 +232,7 @@ class SubprocessAnalyzer(ABC):
                 await watch
             stdout, stderr, _ = work.result()
             # Whatever the tool wrote after the last poll still counts.
-            check_disk_budget(self.output_dir)
+            check_disk_budget(self.output_dir, self.max_job_disk)
             returncode = process.returncode
             if returncode is None:
                 msg = "Subprocess exited without a return code"
