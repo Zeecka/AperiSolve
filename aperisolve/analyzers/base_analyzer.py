@@ -181,7 +181,8 @@ class SubprocessAnalyzer(ABC):
         async def _run() -> CompletedProcess[str]:
             # One byte over the budget, so a file stopped by the cap still
             # trips check_disk_budget instead of sitting exactly at the limit.
-            limit = [_PRLIMIT, f"--fsize={MAX_JOB_DISK + 1}", "--"] if _PRLIMIT else []
+            # --core=0: a crashing parser must not drop a core dump in the job.
+            limit = [_PRLIMIT, f"--fsize={MAX_JOB_DISK + 1}", "--core=0", "--"] if _PRLIMIT else []
             process = await asyncio.create_subprocess_exec(
                 *limit,
                 *cmd,
@@ -244,7 +245,11 @@ class SubprocessAnalyzer(ABC):
         """Zip the extracted files and remove the directory."""
         if extracted_dir is None:
             extracted_dir = self.get_extracted_dir()
-        zip_data = self.run_command(["7z", "a", f"../{self.name}.7z", "*"], cwd=extracted_dir)
+        # -snl stores a symlink as a link: never archive the file it points to.
+        zip_data = self.run_command(
+            ["7z", "a", "-snl", f"../{self.name}.7z", "*"],
+            cwd=extracted_dir,
+        )
         rmtree(extracted_dir)
         return zip_data.stderr
 

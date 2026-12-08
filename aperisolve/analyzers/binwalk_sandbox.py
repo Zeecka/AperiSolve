@@ -1,0 +1,59 @@
+"""Run binwalk so that nothing it extracts can be a symlink.
+
+Usage (Debian's python, where the ``binwalk`` package lives)::
+
+    /usr/bin/python3 -I binwalk_sandbox.py <binwalk args> <file>
+
+binwalk hands each carve to an external extractor (``tar``, ``7z``,
+``unsquashfs``...) inside one extraction tree, then sanitizes the symlinks
+those extractors created. Its sanitizer misses some of them (a member named
+like the carve itself, a link added to an already-listed directory), and the
+next carve is then written *through* the link, anywhere the worker can write.
+Here every symlink under the extraction tree is deleted after each extractor
+run, before binwalk writes anything else. binwalk also gets an empty private
+HOME, so it never loads plugins or rules from the shared ``/tmp``.
+
+Standalone on purpose: it runs under the system python, not the app's venv,
+and must not import ``aperisolve``.
+"""
+
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+
+def purge_symlinks(root: Path) -> None:
+    """Delete every symlink under ``root`` (never following one)."""
+    for dirpath, dirnames, filenames in root.walk():
+        for name in dirnames + filenames:
+            path = dirpath / name
+            if path.is_symlink():
+                path.unlink()
+
+
+def main() -> None:
+    """Patch binwalk's extractor, then run the binwalk CLI on ``sys.argv``."""
+    # Same directory binwalk extracts to (BinwalkAnalyzer.get_extracted_dir).
+    root = Path.cwd() / f"_{Path(sys.argv[-1]).name}.extracted"
+    with tempfile.TemporaryDirectory(prefix="binwalk-home-") as home:
+        os.environ["HOME"] = home
+        from binwalk.__main__ import main as binwalk_main  # noqa: PLC0415  # ty: ignore[import-not-found]
+        from binwalk.modules.extractor import Extractor  # noqa: PLC0415  # ty: ignore[import-not-found]
+
+        execute = Extractor.execute
+
+        def safe_execute(self: Extractor, *args: object, **kwargs: object) -> object:
+            try:
+                return execute(self, *args, **kwargs)
+            finally:
+                purge_symlinks(root)
+
+        Extractor.execute = safe_execute
+        sys.argv[0] = "binwalk"
+        binwalk_main()
+        purge_symlinks(root)
+
+
+if __name__ == "__main__":
+    main()
