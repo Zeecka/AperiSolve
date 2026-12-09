@@ -132,6 +132,8 @@ class SubprocessAnalyzer(ABC):
     - ``display_order``: frontend rendering position (lower renders first).
     - ``max_job_disk``: tighter disk budget in bytes than MAX_JOB_DISK, for tools
       whose cost grows with what they write (binwalk re-scans its own output).
+    - ``timeout``: tighter wall clock in seconds than SUBPROCESS_TIMEOUT, for
+      tools that are fast on real images but can be stalled by a crafted one.
     - ``register``: opt-out flag for templates/abstract intermediates.
     - ``accepts``: file-type gate — empty runs on any file; else runs iff
       ``accepts & detected.tags`` is non-empty (see ``aperisolve.filetype``).
@@ -143,6 +145,7 @@ class SubprocessAnalyzer(ABC):
     deep_only: ClassVar[bool] = False
     display_order: ClassVar[int] = 1000
     max_job_disk: ClassVar[int | None] = None
+    timeout: ClassVar[int | None] = None
     register: ClassVar[bool] = True
     # Tools with several command variants (e.g. OpenStego's two crypt
     # algorithms) set this >1; ``analyze`` re-runs ``get_results`` while the
@@ -185,6 +188,8 @@ class SubprocessAnalyzer(ABC):
         cwd: Path | None = None,
     ) -> CompletedProcess[str]:
         """Run a subprocess command."""
+        timeout = min(self.timeout or SUBPROCESS_TIMEOUT, SUBPROCESS_TIMEOUT)
+
         async def _run(home: str) -> CompletedProcess[str]:
             # One byte over the budget, so a file stopped by the cap still
             # trips check_disk_budget instead of sitting exactly at the limit.
@@ -216,7 +221,7 @@ class SubprocessAnalyzer(ABC):
             watch = asyncio.ensure_future(_watch_disk(self.output_dir, self.max_job_disk))
             done, _ = await asyncio.wait(
                 {work, watch},
-                timeout=SUBPROCESS_TIMEOUT,
+                timeout=timeout,
                 return_when=asyncio.FIRST_COMPLETED,
             )
             watch.cancel()
@@ -229,7 +234,7 @@ class SubprocessAnalyzer(ABC):
                 await process.wait()
                 if watch in done and (exc := watch.exception()) is not None:
                     raise exc
-                msg = f"Command timed out after {SUBPROCESS_TIMEOUT}s: {cmd[0]}"
+                msg = f"Command timed out after {timeout}s: {cmd[0]}"
                 raise TimeoutError(msg)
             with contextlib.suppress(asyncio.CancelledError):
                 await watch
