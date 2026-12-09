@@ -33,5 +33,18 @@ def test_subprocess_env_is_the_fixed_minimal_set(tmp_path: Path) -> None:
 
     seen = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
     assert set(seen) == {"PATH", "HOME", "LANG"}
-    assert seen["HOME"] == "/tmp"  # noqa: S108 -- asserting the fixed sandbox HOME, not using it
     assert seen["LANG"] == "C.UTF-8"
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="sh not installed")
+def test_each_subprocess_gets_a_fresh_empty_home(tmp_path: Path) -> None:
+    """A file one tool drops in HOME (~/.ExifTool_config) is never seen by the next."""
+    analyzer = SubprocessAnalyzer(tmp_path / "img.png", tmp_path)
+    first = analyzer.run_command(["sh", "-c", 'touch "$HOME/.ExifTool_config"; echo "$HOME"'])
+    second = analyzer.run_command(["sh", "-c", 'ls -A "$HOME"; echo "$HOME"'])
+
+    home1 = first.stdout.strip()
+    assert home1 != "/tmp"  # noqa: S108 -- the old shared HOME
+    assert second.stdout.splitlines() == [second.stdout.strip()]  # ls printed nothing
+    assert second.stdout.strip() != home1
+    assert not Path(home1).exists()

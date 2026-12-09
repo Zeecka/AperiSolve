@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 import signal
+import tempfile
 import threading
 from abc import ABC
 from pathlib import Path
@@ -57,14 +58,17 @@ def check_disk_budget(path: Path, limit: int | None = None) -> None:
 # a popped C tool (binwalk, jpseek, ...) must not inherit DB_URI, REDIS_URL,
 # SENTRY_DSN or anything else the worker process holds. PATH is carried over
 # (it is not a secret, and analyzers resolve it to find their binaries);
-# HOME/LANG are fixed rather than inherited so tools behave the same
-# regardless of what the worker's own environment happens to contain.
+# LANG is fixed rather than inherited so tools behave the same regardless of
+# what the worker's own environment happens to contain. HOME is added per
+# call by run_command: a fresh empty directory, never a shared one, because
+# tools load code and config from HOME (~/.ExifTool_config is Perl run by
+# every exiftool, binwalk plugins, matplotlibrc backends), so one job's
+# write into a shared HOME would run in every later job on that worker.
 SUBPROCESS_ENV = {
     "PATH": os.environ.get(
         "PATH",
         "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     ),
-    "HOME": "/tmp",  # noqa: S108 -- deliberate fixed sandbox HOME, not an insecure tempfile use
     "LANG": "C.UTF-8",
 }
 
@@ -181,8 +185,7 @@ class SubprocessAnalyzer(ABC):
         cwd: Path | None = None,
     ) -> CompletedProcess[str]:
         """Run a subprocess command."""
-
-        async def _run() -> CompletedProcess[str]:
+        async def _run(home: str) -> CompletedProcess[str]:
             # One byte over the budget, so a file stopped by the cap still
             # trips check_disk_budget instead of sitting exactly at the limit.
             # --core=0: a crashing parser must not drop a core dump in the job.
@@ -192,7 +195,7 @@ class SubprocessAnalyzer(ABC):
                 *limit,
                 *cmd,
                 cwd=str(cwd) if cwd is not None else None,
-                env=SUBPROCESS_ENV,
+                env={**SUBPROCESS_ENV, "HOME": home},
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
@@ -244,7 +247,8 @@ class SubprocessAnalyzer(ABC):
                 stderr=stderr,
             )
 
-        return asyncio.run(_run())
+        with tempfile.TemporaryDirectory(prefix="home-", ignore_cleanup_errors=True) as home:
+            return asyncio.run(_run(home))
 
     def generate_archive(self, extracted_dir: Path | None = None) -> str:
         """Zip the extracted files and remove the directory."""

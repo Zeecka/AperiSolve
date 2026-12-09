@@ -24,12 +24,28 @@ from pathlib import Path
 
 
 def purge_symlinks(root: Path) -> None:
-    """Delete every symlink under ``root`` (never following one)."""
-    for dirpath, dirnames, filenames in root.walk():
-        for name in dirnames + filenames:
-            path = dirpath / name
-            if path.is_symlink():
-                path.unlink()
+    """Delete every symlink under ``root`` (never following one).
+
+    Fails closed: an extracted directory can arrive unreadable (a tar member
+    with mode 0311 hides its links from a plain walk, which skips it
+    silently), so each directory is made 0700 before it is listed, and any
+    error left after that propagates and kills the binwalk run.
+    """
+    if root.is_symlink():
+        root.unlink()
+        return
+    if not root.exists():
+        return
+    stack = [root]
+    while stack:
+        directory = stack.pop()
+        directory.chmod(0o700)
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                if entry.is_symlink():
+                    os.unlink(entry.path)  # noqa: PTH108
+                elif entry.is_dir(follow_symlinks=False):
+                    stack.append(Path(entry.path))
 
 
 def main() -> None:
