@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from aperisolve.analyzers.base_analyzer import SubprocessAnalyzer
+from aperisolve.filetype import _mime_from_file_cmd
 
 
 @pytest.mark.skipif(shutil.which("env") is None, reason="env binary not installed")
@@ -48,3 +49,18 @@ def test_each_subprocess_gets_a_fresh_empty_home(tmp_path: Path) -> None:
     assert second.stdout.splitlines() == [second.stdout.strip()]  # ls printed nothing
     assert second.stdout.strip() != home1
     assert not Path(home1).exists()
+
+
+@pytest.mark.skipif(shutil.which("file") is None, reason="file not installed")
+def test_filetype_probe_ignores_magic_in_worker_home(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The worker's HOME is the shared /tmp: a planted ~/.magic must not re-type uploads."""
+    png = Path(__file__).parent / "fixtures" / "zsteg_lsb.png"
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / ".magic").write_text("0\tstring\t\\x89PNG\tplanted\n!:mime\tapplication/pdf\n")
+    monkeypatch.setenv("HOME", str(home))
+
+    assert _mime_from_file_cmd(png) == "image/png"
