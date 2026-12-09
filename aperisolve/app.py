@@ -417,11 +417,10 @@ def _upload_image(app: Flask) -> tuple[Response, int]:
 
     # The filename stays out of the hash: no analyzer reads it, so renaming the
     # same bytes must hit the cache instead of queueing a full re-analysis.
-    submission_data = (
-        image_data
-        + (password.encode() if password else b"")
-        + (b"deep_analysis" if deep_analysis else b"")
-    )
+    # Fields are length-delimited: a plain concatenation let (image, password
+    # "deep_analysis") collide with (image, deep analysis on), and a password
+    # prefix move into the image bytes, so one upload got another's results.
+    submission_data = json.dumps([img_hash, password or "", deep_analysis]).encode()
     submission_hash = hashlib.md5(submission_data, usedforsecurity=False).hexdigest()
     submission_path = RESULT_FOLDER / img_hash / submission_hash
 

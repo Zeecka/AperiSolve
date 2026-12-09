@@ -174,6 +174,31 @@ def test_upload_losing_the_insert_race_does_not_enqueue(
     ]
 
 
+def test_password_cannot_alias_deep_analysis(
+    client: FlaskClient,
+    enqueue_calls: list[EnqueueCall],
+) -> None:
+    """Password "deep_analysis" must not share a submission with deep analysis on.
+
+    The old key was md5(image + password + b"deep_analysis"): the first upload
+    claimed the second one's row, and the second got its results without the
+    deep analyzers ever running.
+    """
+    png = _png_bytes()
+    first = client.post(
+        "/upload",
+        data={"image": (io.BytesIO(png), "a.png"), "password": "deep_analysis"},
+        content_type="multipart/form-data",
+    )
+    second = client.post(
+        "/upload",
+        data={"image": (io.BytesIO(png), "b.png"), "deep": "true"},
+        content_type="multipart/form-data",
+    )
+    assert first.get_json()["submission_hash"] != second.get_json()["submission_hash"]
+    assert len(enqueue_calls) == 2
+
+
 def test_renamed_upload_is_deduplicated(
     client: FlaskClient,
     enqueue_calls: list[EnqueueCall],
