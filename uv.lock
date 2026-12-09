@@ -56,7 +56,7 @@ wheels = [
 
 [[package]]
 name = "aperisolve"
-version = "3.14.9"
+version = "3.14.10"
 source = { editable = "." }
 dependencies = [
     { name = "flask" },
