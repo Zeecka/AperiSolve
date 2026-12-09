@@ -112,7 +112,11 @@ COPY aperisolve_mcp/ ./aperisolve_mcp/
 # (python -m aperisolve_mcp). The web app, worker and cron never import
 # aperisolve_mcp, so this only adds packages to the image, never to their
 # process.
-RUN uv sync --frozen --no-dev --extra mcp
+# editable_mode=compat: the project is on sys.path as the absolute /app. The
+# default editable finder appends a *relative* sys.path entry, which every
+# Python analyzer child resolves against its cwd, the job folder: a folder of
+# that name planted there would have its sitecustomize.py imported.
+RUN uv sync --frozen --no-dev --extra mcp --config-setting editable_mode=compat
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Compile gettext catalogs (source .po files are committed; .mo are built)
