@@ -23,6 +23,10 @@ class OpenStegoAnalyzer(SubprocessAnalyzer):
     display_order = 140
     max_attempts = 2  # build_cmd cycles AES128 then AES256
     accepts = frozenset({"image"})
+    # A real extraction takes < 1 s (0.84 s for a 110 KB payload in a 2 MB
+    # PNG), but a PNG of ~240 000 empty chunks keeps Java ImageIO busy for
+    # the whole SUBPROCESS_TIMEOUT: three uploads would hold every worker.
+    timeout = 30
 
     def __init__(self, input_img: Path, output_dir: Path) -> None:
         """Initialize the OpenStego analyzer."""

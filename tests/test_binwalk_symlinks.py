@@ -1,10 +1,11 @@
 """binwalk extraction must never write or archive anything outside the job folder.
 
-binwalk's own symlink sanitizer misses two cases: a tar member named like the
-carve itself (``0.tar`` -> /tmp) and a link added to an already-extracted
-directory. The next carve is then written through the link: into the shared
-HOME=/tmp (binwalk plugins, ``.ExifTool_config``) = code execution in every
-later job, or into ``binwalk.7z`` = file disclosure. ``binwalk_sandbox.py``
+binwalk's own symlink sanitizer misses three cases: a tar member named like the
+carve itself (``0.tar`` -> /tmp), a link added to an already-extracted
+directory, and a link inside a directory extracted without its read bit. The
+next carve is then written through the link: into the then-shared HOME=/tmp
+(binwalk plugins, ``.ExifTool_config``) = code execution in every later job,
+or into ``binwalk.7z`` = file disclosure. ``binwalk_sandbox.py``
 deletes every symlink after each extractor; ``7z a -snl`` never follows one.
 """
 
@@ -21,7 +22,7 @@ from aperisolve.analyzers.binwalk import SANDBOX, SYSTEM_PYTHON, BinwalkAnalyzer
 from aperisolve.analyzers.binwalk_sandbox import purge_symlinks
 
 
-def _tar(members: list[tuple[str, str, bytes | str | None]]) -> bytes:
+def _tar(members: list[tuple[str, str, bytes | str | int | None]]) -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as t:
         for name, kind, val in members:
@@ -30,7 +31,7 @@ def _tar(members: list[tuple[str, str, bytes | str | None]]) -> bytes:
                 ti.type, ti.linkname = tarfile.SYMTYPE, str(val)
                 t.addfile(ti)
             elif kind == "dir":
-                ti.type, ti.mode = tarfile.DIRTYPE, 0o755
+                ti.type, ti.mode = tarfile.DIRTYPE, int(val) if isinstance(val, int) else 0o755
                 t.addfile(ti)
             else:
                 data = val if isinstance(val, bytes) else b""
@@ -55,6 +56,13 @@ def gap_b(outside: Path) -> bytes:
     )
 
 
+def gap_perm(outside: Path) -> bytes:
+    """Link hidden in a 0311 dir (no read bit): a plain walk skips it, tar B writes through."""
+    return _tar([("d", "dir", 0o311), ("d/l", "sym", str(outside))]) + _tar(
+        [("d/l/.ExifTool_config", "file", b"1;\n")],
+    )
+
+
 def test_purge_symlinks_removes_every_link(tmp_path: Path) -> None:
     """Links (to dirs, to files, dangling, nested) go; regular content stays."""
     outside = tmp_path / "outside"
@@ -72,6 +80,25 @@ def test_purge_symlinks_removes_every_link(tmp_path: Path) -> None:
     left = sorted(p.relative_to(root).as_posix() for p in root.rglob("*"))
     assert left == ["d", "d/e", "d/keep"]
     assert (outside / "secret").read_text() == "s"
+
+
+def test_purge_symlinks_reaches_unreadable_dirs(tmp_path: Path) -> None:
+    """A link inside a 0311 / 0100 dir is still found and deleted (fail closed)."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    root = tmp_path / "root"
+    for mode in (0o311, 0o100):
+        hidden = root / f"d{mode:o}"
+        hidden.mkdir(parents=True)
+        (hidden / "l").symlink_to(outside)
+        hidden.chmod(mode)
+
+    purge_symlinks(root)
+
+    for hidden in root.iterdir():  # readable again, or rglob would skip them too
+        hidden.chmod(0o700)
+    assert not [p for p in root.rglob("*") if p.is_symlink()]
+    assert sorted(p.name for p in root.iterdir()) == ["d100", "d311"]
 
 
 def test_binwalk_runs_through_sandbox(tmp_path: Path) -> None:
@@ -112,7 +139,7 @@ def _system_binwalk() -> bool:
     not _system_binwalk(),
     reason="Debian binwalk not installed (runs in the image)",
 )
-@pytest.mark.parametrize("make", [gap_a, gap_b])
+@pytest.mark.parametrize("make", [gap_a, gap_b, gap_perm])
 def test_binwalk_writes_nothing_outside(tmp_path: Path, make: object) -> None:
     """Both sanitizer gaps: nothing lands outside, no link is left to archive."""
     outside = tmp_path / "outside"
