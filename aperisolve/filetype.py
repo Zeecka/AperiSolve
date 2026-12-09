@@ -15,6 +15,7 @@ Detection order (first confident hit wins):
 """
 
 import functools
+import os
 import subprocess
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -223,6 +224,9 @@ def _mime_from_file_cmd(path: Path) -> str:
     try:
         result = subprocess.run(  # noqa: S603
             ["file", "--mime-type", "-b", str(path)],  # noqa: S607
+            # The worker's HOME is the shared /tmp: libmagic would load a
+            # planted ~/.magic(.mgc) and mis-type every later upload.
+            env={**os.environ, "HOME": "/nonexistent"},
             capture_output=True,
             text=True,
             timeout=_FILE_CMD_TIMEOUT,
