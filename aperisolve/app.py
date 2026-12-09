@@ -469,9 +469,10 @@ def _upload_image(app: Flask) -> tuple[Response, int]:
         try:
             db.session.commit()
         except IntegrityError:
-            # A concurrent identical upload won the insert race; use its row.
+            # A concurrent identical upload won the insert race and enqueues
+            # the job; a second job would run in the same folder at once.
             db.session.rollback()
-            submission = Submission.query.filter_by(hash=submission_hash).one()
+            return jsonify({"submission_hash": submission_hash}), 200
 
     submission_any = cast("Any", submission)
     submission_any.status = "pending"

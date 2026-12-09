@@ -58,6 +58,7 @@ def main() -> None:
         from binwalk.modules.extractor import Extractor  # noqa: PLC0415  # ty: ignore[import-not-found]
 
         execute = Extractor.execute
+        build = Extractor.build_output_directory
 
         def safe_execute(self: Extractor, *args: object, **kwargs: object) -> object:
             try:
@@ -65,7 +66,18 @@ def main() -> None:
             finally:
                 purge_symlinks(root)
 
+        def safe_build(self: Extractor, path: str) -> str:
+            # If _<file>.extracted already exists (a leftover, a concurrent
+            # run), binwalk extracts to _<file>-0.extracted, which the purge
+            # never sees. Refuse any extraction outside ``root``.
+            directory = build(self, path)
+            if os.path.commonpath([str(root), directory]) != str(root):
+                msg = f"binwalk extraction outside {root}: {directory}"
+                raise RuntimeError(msg)
+            return directory
+
         Extractor.execute = safe_execute
+        Extractor.build_output_directory = safe_build
         sys.argv[0] = "binwalk"
         binwalk_main()
         purge_symlinks(root)

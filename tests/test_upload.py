@@ -7,6 +7,7 @@ import pytest
 from flask import Flask
 from flask.testing import FlaskClient
 from PIL import Image as PILImage
+from sqlalchemy import insert
 from werkzeug.test import TestResponse
 
 from aperisolve import app as app_module
@@ -131,6 +132,46 @@ def test_duplicate_upload_returns_same_hash_without_second_enqueue(
     assert len(enqueue_calls) == 1
     with app.app_context():
         assert UploadLog.query.count() == 2
+
+
+def test_upload_losing_the_insert_race_does_not_enqueue(
+    app: Flask,
+    client: FlaskClient,
+    enqueue_calls: list[EnqueueCall],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two identical uploads in flight: only the one whose insert wins enqueues.
+
+    A second job on the same submission runs every analyzer again in the same
+    folder at the same time; binwalk then extracted to a root its sandbox never
+    purged, and a planted symlink there gave code execution.
+    """
+    png = _png_bytes()
+    sub_hash = _post_image(client, png, "tiny.png").get_json()["submission_hash"]
+    with app.app_context():
+        row = db.session.get(Submission, sub_hash)
+        assert row is not None
+        values = {c.name: getattr(row, c.name) for c in Submission.__table__.columns}
+        db.session.delete(row)
+        db.session.commit()
+
+    real = app_module._get_or_create_image  # noqa: SLF001
+
+    def _concurrent_insert(*args: object) -> Image:
+        """Insert the row as the other request would, after this one's lookup missed."""
+        image = real(*args)  # type: ignore[arg-type]
+        db.session.execute(insert(Submission).values(**values))
+        db.session.commit()
+        return image
+
+    monkeypatch.setattr(app_module, "_get_or_create_image", _concurrent_insert)
+    second = _post_image(client, png, "tiny.png")
+
+    assert second.status_code == 200
+    assert second.get_json()["submission_hash"] == sub_hash
+    assert [c for c in enqueue_calls if c[0][0] == "aperisolve.workers.analyze_image"] == [
+        enqueue_calls[0],
+    ]
 
 
 def test_renamed_upload_is_deduplicated(

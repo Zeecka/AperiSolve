@@ -163,3 +163,36 @@ def test_binwalk_writes_nothing_outside(tmp_path: Path, make: object) -> None:
     extracted = analyzer.get_extracted_dir()
     assert extracted.is_dir()
     assert not [p for p in extracted.rglob("*") if p.is_symlink()]
+
+
+@pytest.mark.skipif(
+    not _system_binwalk(),
+    reason="Debian binwalk not installed (runs in the image)",
+)
+def test_binwalk_never_extracts_beside_an_existing_root(tmp_path: Path) -> None:
+    """With ``_<file>.extracted`` already there, binwalk would use ``-0``, unpurged.
+
+    Two jobs on one submission (an upload race) or a leftover root put binwalk
+    in a root the sandbox never purged: the Gap-B link survived and the next
+    carve wrote through it. The sandbox now refuses any root but its own.
+    """
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    out = tmp_path / "job" / "out"
+    out.mkdir(parents=True)
+    upload = out.parent / "upload.tar"
+    upload.write_bytes(gap_b(outside))
+    analyzer = BinwalkAnalyzer(upload, out)
+    analyzer.get_extracted_dir().mkdir()
+
+    subprocess.run(  # noqa: S603
+        analyzer.build_cmd(),
+        cwd=out,
+        env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path / "home")},
+        capture_output=True,
+        check=False,
+        timeout=120,
+    )
+
+    assert list(outside.iterdir()) == []
+    assert not [p for p in out.rglob("*") if p.is_symlink()]
