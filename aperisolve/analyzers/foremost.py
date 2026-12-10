@@ -13,6 +13,10 @@ class ForemostAnalyzer(SubprocessAnalyzer):
     name = "foremost"
     has_archive = True
     display_order = 60
+    # A 3 MB upload packed with ~29 000 carvable headers takes 4.5 s, but a
+    # RAR block with HEAD_SIZE = PACK_SIZE = 0 spins foremost's RAR carver
+    # forever (and it ignores SIGTERM): one 400 B upload held a worker 300 s.
+    timeout = 30
 
     def __init__(self, input_img: Path, output_dir: Path) -> None:
         """Initialize the foremost analyzer."""

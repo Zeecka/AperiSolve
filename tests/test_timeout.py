@@ -12,6 +12,7 @@ from typing import ClassVar
 import pytest
 
 from aperisolve.analyzers.base_analyzer import SubprocessAnalyzer
+from aperisolve.analyzers.foremost import ForemostAnalyzer
 from aperisolve.analyzers.openstego import OpenStegoAnalyzer
 from aperisolve.config import SUBPROCESS_TIMEOUT
 
@@ -30,7 +31,10 @@ def test_analyzer_timeout_kills_the_tool(tmp_path: Path) -> None:
     assert time.monotonic() - start < 10
 
 
-def test_openstego_is_bounded_well_below_subprocess_timeout() -> None:
-    """Real extractions take < 1 s; the bound must stay far below the job clock."""
-    assert OpenStegoAnalyzer.timeout is not None
-    assert OpenStegoAnalyzer.timeout <= 30 < SUBPROCESS_TIMEOUT
+@pytest.mark.parametrize("analyzer", [OpenStegoAnalyzer, ForemostAnalyzer])
+def test_stallable_tool_is_bounded_well_below_subprocess_timeout(
+    analyzer: type[SubprocessAnalyzer],
+) -> None:
+    """Real runs take seconds; the bound must stay far below the job clock."""
+    assert analyzer.timeout is not None
+    assert analyzer.timeout <= 30 < SUBPROCESS_TIMEOUT
