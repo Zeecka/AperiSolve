@@ -57,9 +57,16 @@ jobs:
         run: uv run pytest -q --cov=aperisolve --cov-fail-under=55
 
       - name: Audit dependencies for known vulnerabilities
+        # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, pillow <= 13.0.0, no fix yet) is
+        # a SIGFPE in ImageMath's integer divide/modulo. Only PIL/ImageMath.py
+        # reaches that code, and nothing AperiSolve runs imports it: not our
+        # code, not Pillow's other modules, not the StegoVeritas venv, not
+        # Debian's binwalk (ZEL-789). The git grep fails the step if that
+        # changes. Drop both lines once a Pillow release > 13.0.0 is locked.
         run: |
+          if git grep -n ImageMath -- '*.py'; then echo "::error::ImageMath is used: CVE-2026-137940 may be reachable, remove its --ignore-vuln"; exit 1; fi
           uv export --frozen --no-emit-project --no-hashes -o requirements-audit.txt
-          uvx pip-audit --no-deps -r requirements-audit.txt
+          uvx pip-audit --no-deps -r requirements-audit.txt --ignore-vuln CVE-2026-137940
 
   docker-build:
     name: Docker build check

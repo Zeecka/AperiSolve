@@ -44,6 +44,8 @@ Both empty → report "nothing pending" and stop.
   with no PR but a `first_patched_version`: add
   `uv lock --upgrade-package <pkg>` in step 3. An alert with no patched version
   is reported only; it does not by itself cause a release.
+- A `--ignore-vuln` in `lint.yml` whose package the sweep bumps past the
+  advisory's range is removed in the same PR, with its comment and guard.
 
 ## 3. Consolidate on one branch
 ```sh
