@@ -10,6 +10,8 @@ deletes every symlink after each extractor; ``7z a -snl`` never follows one.
 """
 
 import io
+import os
+import stat
 import subprocess
 import tarfile
 from pathlib import Path
@@ -99,6 +101,92 @@ def test_purge_symlinks_reaches_unreadable_dirs(tmp_path: Path) -> None:
         hidden.chmod(0o700)
     assert not [p for p in root.rglob("*") if p.is_symlink()]
     assert sorted(p.name for p in root.iterdir()) == ["d100", "d311"]
+
+
+def _links(root: Path) -> list[str]:
+    """Every symlink under ``root``, found through dir fds (works past PATH_MAX)."""
+    return [
+        name
+        for _, dirs, files, top in os.fwalk(root)
+        for name in (*dirs, *files)
+        if stat.S_ISLNK(os.stat(name, dir_fd=top, follow_symlinks=False).st_mode)
+    ]
+
+
+def test_purge_symlinks_reaches_past_path_max(tmp_path: Path) -> None:
+    """GHSA-j8p3: a tree nested past PATH_MAX crashed the purge (ENAMETOOLONG).
+
+    The crash came before the purge reached every link, and the link it left
+    was later read back through ffmpeg.
+    """
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "l").symlink_to(tmp_path)
+    fd = os.open(root, os.O_RDONLY)
+    try:
+        for _ in range(24):  # 24 * 201 bytes > PATH_MAX (4096)
+            os.mkdir("d" * 200, dir_fd=fd)
+            child = os.open("d" * 200, os.O_RDONLY, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        os.symlink(str(tmp_path), "deep", dir_fd=fd)
+    finally:
+        os.close(fd)
+
+    purge_symlinks(root)
+
+    assert _links(root) == []
+
+
+def _leftover_extraction(extracted: Path, outside: Path) -> None:
+    """Recreate what the purge left on 3.14.15: a link in a 0111 dir rmtree cannot list."""
+    keep = extracted / "keep"
+    keep.mkdir(parents=True)
+    (keep / "leak.ts").symlink_to(outside)
+    keep.chmod(0o111)
+
+
+def test_archive_removes_an_unreadable_extraction(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """GHSA-j8p3: rmtree failed on the 0111 dir and kept the link in the results volume."""
+
+    def fake_run(
+        _self: SubprocessAnalyzer,
+        cmd: list[str],
+        cwd: Path | None = None,
+    ) -> CompletedProcess[str]:
+        _ = cwd
+        return CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(SubprocessAnalyzer, "run_command", fake_run)
+    extracted = tmp_path / "out" / "binwalk"
+    _leftover_extraction(extracted, tmp_path)
+
+    BinwalkAnalyzer(tmp_path / "img.png", tmp_path / "out").generate_archive(extracted)
+
+    assert not extracted.exists()
+
+
+def test_failed_analysis_discards_the_extraction(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Any error, not only a disk-budget one, drops what the tool extracted."""
+    analyzer = BinwalkAnalyzer(tmp_path / "img.png", tmp_path / "out")
+
+    def failing_run(_self: BinwalkAnalyzer, password: str | None = None) -> dict[str, str]:
+        _ = password
+        _leftover_extraction(analyzer.get_extracted_dir(), tmp_path)
+        msg = "Command timed out after 30s: 7z"
+        raise TimeoutError(msg)
+
+    monkeypatch.setattr(BinwalkAnalyzer, "get_results", failing_run)
+    with pytest.raises(TimeoutError):
+        analyzer.analyze()
+
+    assert not analyzer.get_extracted_dir().exists()
 
 
 def test_binwalk_runs_through_sandbox(tmp_path: Path) -> None:

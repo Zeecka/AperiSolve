@@ -16,6 +16,8 @@ from typing import Any, ClassVar, overload
 
 from aperisolve.config import MAX_JOB_DISK, MAX_JOB_FILES, SUBPROCESS_TIMEOUT
 
+from .binwalk_sandbox import purge_symlinks
+
 _thread_lock = threading.Lock()
 
 # Seconds between two measurements of a job's result folder while a tool runs.
@@ -52,6 +54,19 @@ def check_disk_budget(path: Path, limit: int | None = None) -> None:
             f"({limit // 2**20} MiB / {MAX_JOB_FILES} files); output discarded"
         )
         raise DiskBudgetExceededError(msg)
+
+
+def remove_tree(path: Path) -> None:
+    """Delete an extracted tree, whatever modes and depth the upload gave it.
+
+    A plain rmtree stops on a directory extracted without its read bit (tar
+    mode 0111) and leaves the tree, symlinks included, in the results volume,
+    where a later job can read through them. ``purge_symlinks`` drops every
+    link and makes every directory 0700 first, past PATH_MAX too.
+    """
+    purge_symlinks(path)
+    if path.exists():
+        rmtree(path)
 
 
 # Every analyzer subprocess gets this environment, not the worker's own:
@@ -264,7 +279,7 @@ class SubprocessAnalyzer(ABC):
             ["7z", "a", "-snl", f"../{self.name}.7z", "*"],
             cwd=extracted_dir,
         )
-        rmtree(extracted_dir)
+        remove_tree(extracted_dir)
         return zip_data.stderr
 
     def update_result(self, result: dict[str, Any]) -> None:
@@ -378,12 +393,20 @@ class SubprocessAnalyzer(ABC):
         except DiskBudgetExceededError as e:
             # Attacker-controlled and expected: record it, drop what this tool
             # extracted, and keep it out of Sentry (no re-raise).
-            rmtree(self.get_extracted_dir(), ignore_errors=True)
+            self.discard_extraction()
             (self.output_dir / f"{self.name}.7z").unlink(missing_ok=True)
             self.update_result({"status": "error", "error": str(e)})
         except (RuntimeError, ValueError, OSError, TimeoutError) as e:
+            if self.has_archive:
+                # Never leave a half-processed extraction in the results volume.
+                self.discard_extraction()
             self.update_result({"status": "error", "error": str(e)})
             raise
+
+    def discard_extraction(self) -> None:
+        """Remove what this tool extracted, best effort."""
+        with contextlib.suppress(OSError):
+            remove_tree(self.get_extracted_dir())
 
     def is_error(self, returncode: int, stdout: str, stderr: str, *, zip_exist: bool) -> bool:
         """Check if the result is an error."""
