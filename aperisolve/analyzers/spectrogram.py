@@ -50,6 +50,12 @@ _SPAN_24 = 0x100_0000
 # NOTE: channels are intentionally NOT collapsed (no ``-ac 1``); a stereo source
 # stays stereo so each channel gets its own spectrogram.
 _FFMPEG_RATE = 22050
+# Audio demuxers ffmpeg may pick for an upload. Playlist and script demuxers
+# (hls, concat, ...) open other files named inside the upload: an #EXTM3U
+# upload would make ffmpeg read any worker-readable file into the waveform.
+_FFMPEG_DEMUXERS = (
+    "aac,ac3,aiff,amr,ape,asf,au,caf,dts,eac3,flac,matroska,mov,mp3,mpc,mpc8,ogg,tta,voc,w64,wav,wv"
+)
 _ERROR_MSG = "Could not decode audio (ffmpeg unavailable or unsupported format)."
 
 # --- Spectrogram DSP ------------------------------------------------------
@@ -473,6 +479,8 @@ class SpectrogramAnalyzer(SubprocessAnalyzer):
             "-v",
             "error",
             "-y",
+            "-format_whitelist",
+            _FFMPEG_DEMUXERS,
             "-i",
             str(self.input_img),
             "-ar",

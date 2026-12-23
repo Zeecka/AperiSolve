@@ -18,9 +18,14 @@ and must not import ``aperisolve``.
 """
 
 import os
+import stat
 import sys
 import tempfile
 from pathlib import Path
+
+
+def _raise(err: OSError) -> None:
+    raise err
 
 
 def purge_symlinks(root: Path) -> None:
@@ -29,23 +34,25 @@ def purge_symlinks(root: Path) -> None:
     Fails closed: an extracted directory can arrive unreadable (a tar member
     with mode 0311 hides its links from a plain walk, which skips it
     silently), so each directory is made 0700 before it is listed, and any
-    error left after that propagates and kills the binwalk run.
+    error left after that propagates and kills the binwalk run. Every call is
+    relative to a directory fd, so a tree nested past PATH_MAX is purged too.
     """
     if root.is_symlink():
         root.unlink()
         return
     if not root.exists():
         return
-    stack = [root]
-    while stack:
-        directory = stack.pop()
-        directory.chmod(0o700)
-        with os.scandir(directory) as entries:
-            for entry in entries:
-                if entry.is_symlink():
-                    os.unlink(entry.path)  # noqa: PTH108
-                elif entry.is_dir(follow_symlinks=False):
-                    stack.append(Path(entry.path))
+    root.chmod(0o700)
+    for _, dirs, files, top in os.fwalk(root, onerror=_raise):
+        subdirs = []
+        for name in (*dirs, *files):
+            mode = os.stat(name, dir_fd=top, follow_symlinks=False).st_mode
+            if stat.S_ISLNK(mode):
+                os.unlink(name, dir_fd=top)
+            elif stat.S_ISDIR(mode):
+                os.chmod(name, 0o700, dir_fd=top)
+                subdirs.append(name)
+        dirs[:] = subdirs
 
 
 def main() -> None:
