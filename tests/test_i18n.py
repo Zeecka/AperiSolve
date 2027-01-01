@@ -85,6 +85,14 @@ def test_logo_keeps_the_language(client: FlaskClient) -> None:
         assert f'text-decoration-none" href="{home}"' in html, path
 
 
+def test_trailing_slash_redirect_keeps_https(client: FlaskClient) -> None:
+    """Behind a TLS proxy, /fr and /wiki redirect once, straight to HTTPS."""
+    for path in ("/fr", "/wiki", "/fr/wiki"):
+        response = client.get(path, headers={"X-Forwarded-Proto": "https"})
+        assert response.status_code == 308
+        assert response.headers["Location"] == f"https://localhost{path}/"
+
+
 def test_js_catalog_injected(client: FlaskClient) -> None:
     """window.I18N carries the translated client-side strings."""
     html = client.get("/fr/").get_data(as_text=True)

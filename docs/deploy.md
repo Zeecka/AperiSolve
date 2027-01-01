@@ -81,7 +81,7 @@ directly on the host's public address.
 
 `/etc/nginx/sites-available/aperisolve.conf` serves `aperisolve.com`,
 `aperisolve.fr` and both `www.` names from one block, proxying to
-`127.0.0.1:5000`. Two details there are load-bearing:
+`127.0.0.1:5000`. Three details there are load-bearing:
 
 - **`client_max_body_size` must stay above `MAX_CONTENT_LENGTH`.** nginx's 1 MiB
   default would reject valid uploads with its own 413 before the app ever sees
@@ -96,6 +96,11 @@ directly on the host's public address.
   `realip` module closes both: it rewrites `$remote_addr` from
   `CF-Connecting-IP` **only** when the connection comes from a Cloudflare range,
   so a direct client is keyed on its own address.
+- **`X-Forwarded-Proto` must carry the visitor's scheme.** The app reads it to
+  build its trailing-slash redirects (`/fr` to `/fr/`). TLS ends at Cloudflare,
+  so `$scheme` is always `http` here: forward the header Cloudflare sends, and
+  use `$scheme` only when it is missing. It is the only forwarded header
+  `ProxyFix` trusts.
 
 TLS terminates at Cloudflare; the origin speaks plain HTTP on :80.
 

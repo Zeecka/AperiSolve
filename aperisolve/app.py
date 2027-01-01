@@ -19,6 +19,7 @@ from redis import Redis
 from redis.exceptions import RedisError
 from rq import Queue
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from .analyzers.registry import archive_tools, tool_order
@@ -736,6 +737,9 @@ def create_app() -> Flask:
     """Create flask application with routes."""
     initialize_sentry()
     app = Flask(__name__)
+    # Scheme only, so trailing-slash redirects stay on HTTPS. x_for must stay 0:
+    # loopback skips the rate limits, so remote_addr cannot come from a header.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=1)
     _configure_app(app)
     _register_error_handlers(app)
     _register_page_routes(app)
