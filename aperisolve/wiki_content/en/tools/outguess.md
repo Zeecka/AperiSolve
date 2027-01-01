@@ -1,4 +1,4 @@
-Title: OutGuess - Extract Hidden Data from JPEG Images
+Title: OutGuess - Extract Hidden Data from JPEG
 Description: How OutGuess hides data in redundant JPEG DCT coefficients, how Aperi'Solve extracts it with your password during deep analysis, and how to run it locally.
 Order: 190
 

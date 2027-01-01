@@ -1,4 +1,4 @@
-Title: Steganalysis - Detecting Hidden Data Statistically
+Title: Steganalysis - Detecting Hidden Data
 Description: The detection side of steganography: chi-square, RS and Sample Pairs analysis, blind vs targeted steganalysis, embedding domains, and the tools (StegExpose, stegdetect, Aletheia, zsteg) that flag hidden data - plus what Aperi'Solve automates.
 Order: 50
 

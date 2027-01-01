@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}{{ _("Aperi'Solve - Online Image Steganography Analyzer") }}{% endblock %}
-{% block meta_description %}{{ _("Free online steganography analysis: layer/bit-plane extraction plus zsteg, steghide, binwalk, exiftool, foremost, outguess and more on PNG, JPG, GIF, BMP, TIFF and WebP images.") }}{% endblock %}
+{% block title %}{{ _("Steganography Decoder & Image Analyzer - Aperi'Solve") }}{% endblock %}
+{% block meta_description %}{{ _("Free online steganography decoder: extract bit planes and run zsteg, steghide, binwalk, exiftool, foremost, outguess and more on PNG, JPG, GIF, BMP, TIFF and WebP images.") }}{% endblock %}
 {% block meta %}
 <link rel="canonical" href="{{ base_url }}{{ lang_prefix }}/">
 <script type="application/ld+json">
@@ -12,7 +12,7 @@
   "inLanguage": "{{ current_lang }}",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Any",
-  "description": "Online platform performing layer analysis and steganography detection on images with zsteg, steghide, binwalk, exiftool and more.",
+  "description": {{ _("Online platform performing layer analysis and steganography detection on images with zsteg, steghide, binwalk, exiftool and more.") | tojson }},
   "offers": {
     "@type": "Offer",
     "price": "0",
@@ -22,63 +22,21 @@
 </script>
 {% endblock %}
 {% block body_content %}
-<form id="upload-form" class="card p-4 mb-4" method="POST" enctype="multipart/form-data">
-  <!-- Description Section -->
-  <section class="mb-4">
-    <h2 class="h4 mb-3 question">{{ _("What is this?") }}</h2>
-    <p class="text-light-emphasis mb-0">
-      {{ _("Aperi'Solve is an online platform which performs layer analysis on images.
-      The platform also uses zsteg, steghide, outguess, exiftool, binwalk, foremost and strings
-      for deeper steganography analysis. Supports: PNG, JPG, GIF, BMP, JPEG, JFIF, JPE, TIFF...") }}
-    </p>
-  </section>
-
-  <!-- Drop Zone -->
-  <div class="mb-3">
-    <label for="image" class="form-label visually-hidden">{{ _("File") }}</label>
-    <div id="drop-zone" class="drop-zone border border-2 border-dashed rounded-3 p-4 text-center">
-      <p id="drag-msg" class="mb-3">{{ _("📂 Drag and drop a file here or click to select") }}</p>
-      <input type="file" id="image" name="image" class="visually-hidden" required>
-      {# No aria-label: the visible text is the accessible name. An aria-label
-         would override it, and voice-control users say what they see. #}
-      <button type="button" class="btn" id="browse-btn">
-        <i class="fa fa-folder-open me-2"></i>{{ _("Choose a file") }}
-      </button>
-    </div>
-  </div>
-
-  <!-- Password Field -->
-  <div class="mb-3">
-    <label for="password" class="form-label">{{ _("Password") }} <small class="text-muted">{{ _("(optional)") }}</small></label>
-    <input class="form-control" type="text" name="password" id="password" placeholder="{{ _('Enter password if required') }}">
-  </div>
-
-  <!-- Deep Analysis Toggle -->
-  <div class="form-check form-switch mb-4">
-    <input class="form-check-input" type="checkbox" role="switch" id="deep">
-    <label class="form-check-label" for="deep">
-      {{ _("Deep analysis") }} <small class="text-muted">{{ _("(slower, more thorough)") }}</small>
-    </label>
-  </div>
-
-  <!-- Submit Button -->
-  <button type="submit" class="btn btn-primary btn-lg w-100">
-    <i class="fa fa-upload me-2"></i>{{ _("Analyze File") }}
-  </button>
-
-  <!-- Progress Bar -->
-  <div class="progress mt-3 d-none" id="progress-container" role="progressbar" aria-label="Upload progress">
-    <div class="progress-bar progress-bar-striped progress-bar-animated" id="progress-bar" style="width: 0%">
-      0%
-    </div>
-  </div>
-</form>
-
-<!-- Results Section -->
-<section id="result" class="results-section pb-4">
-  <div id="result-infos" class="mb-4"></div>
-  <div id="result-analyzers" class="mb-4" aria-live="polite"></div>
-  <div id="result-removal" class="mb-4"></div>
-</section>
+<h1 class="h3 mb-3">{{ _("Online steganography decoder and image analyzer") }}</h1>
+{% include 'partials/upload_form.html' %}
 {% include 'partials/promo.html' %}
+<section class="card p-4 mb-4">
+  <h2 class="h4 mb-3 question">{{ _("What it checks") }}</h2>
+  <p>{{ _('Upload one file and Aperi\'Solve runs every tool that supports its format, then shows the results on one page. For an image, it splits the colors into bit planes and remaps the palette to show what the eye cannot see. It searches the pixels of a PNG with <a href="%(prefix)s/wiki/tools/zsteg">zsteg</a>, tries to extract hidden files with <a href="%(prefix)s/wiki/tools/steghide">steghide</a>, jsteg and OpenStego, looks for embedded files with <a href="%(prefix)s/wiki/tools/binwalk">binwalk</a> and foremost, and reads the metadata with <a href="%(prefix)s/wiki/tools/exiftool">exiftool</a>. Audio and PDF files are accepted too, with a spectrogram and PDF tools.', prefix=lang_prefix) }}</p>
+  <p>{{ _('New to the subject? Read <a href="%(prefix)s/wiki/what-is-steganography">what is steganography?</a>', prefix=lang_prefix) }}</p>
+  <h2 class="h4 mb-3 question">{{ _("How to use it") }}</h2>
+  <ol>
+    <li>{{ _("Choose the original file. A screenshot or a copy sent through a chat app is often recompressed, which destroys the hidden data.") }}</li>
+    <li>{{ _("Add the password if you have one. steghide, OpenStego, jpseek and OutGuess will try it.") }}</li>
+    <li>{{ _("Turn on deep analysis to add the slower tools, OutGuess and stegoveritas.") }}</li>
+    <li>{{ _("Start the analysis. The results appear as each tool finishes, and the result page has a link you can share.") }}</li>
+  </ol>
+  <h2 class="h4 mb-3 question">{{ _("Nothing found?") }}</h2>
+  <p class="mb-0">{{ _('An empty result does not prove that the file is clean. Look at each bit plane yourself: a QR code or a short text is often visible in only one of them. Read the metadata and the strings too. They may contain the password, and you can upload the file again with it. The <a href="%(prefix)s/cheatsheet">cheatsheet</a> lists what to try for each file type, and the <a href="%(prefix)s/wiki/methodology">methodology</a> gives the order to follow. If a tool extracts a file, analyze that file as well: challenges often hide one inside another.', prefix=lang_prefix) }}</p>
+</section>
 {% endblock %}

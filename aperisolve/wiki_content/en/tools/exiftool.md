@@ -1,4 +1,4 @@
-Title: exiftool - Read Image Metadata (EXIF, XMP, IPTC)
+Title: exiftool - Read Image Metadata (EXIF, XMP)
 Description: How exiftool reveals metadata in images, how Aperi'Solve runs it including unknown tags, and which fields commonly hide CTF flags.
 Order: 130
 

@@ -112,4 +112,6 @@ def test_cheatsheet_in_sitemap(client: FlaskClient) -> None:
     """The standalone cheatsheet is indexable; the old wiki URL is gone."""
     xml = client.get("/sitemap.xml").get_data(as_text=True)
     assert "/cheatsheet</loc>" in xml
+    assert "http://localhost/cheatsheet/map</loc>" in xml
+    assert "/fr/cheatsheet/map" not in xml
     assert "/wiki/cheatsheet</loc>" not in xml

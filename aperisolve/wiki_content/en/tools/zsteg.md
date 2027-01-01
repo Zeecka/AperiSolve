@@ -1,5 +1,6 @@
-Title: zsteg - LSB Steganography Detection for PNG and BMP
-Description: How zsteg detects LSB steganography in PNG and BMP images, how Aperi'Solve runs it, reading its output, and using it locally with common flags.
+Title: zsteg Online - Detect LSB Data in PNG and BMP
+Description: Run zsteg online on a PNG and read its output. How zsteg detects LSB steganography in PNG and BMP images, and how to use it locally with common flags.
+NavTitle: zsteg
 Order: 100
 
 # zsteg
@@ -17,6 +18,9 @@ $ zsteg image.png
 Without extra flags, zsteg scans the most common bit/channel combinations
 and prints anything that looks like text, a known file signature or a high
 entropy region.
+
+Aperi'Solve runs zsteg on PNG files only. For a BMP, run it
+[locally](#installing-locally).
 
 ## Reading the output
 

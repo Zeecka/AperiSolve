@@ -1,4 +1,4 @@
-Title: Aperi'Solve Wiki - Steganography & CTF Forensics Handbook
+Title: Steganography Wiki for CTF and Forensics
 Description: An organized steganography wiki for CTF players and forensic analysts: a triage methodology, a decision-tree cheatsheet, technique pages per medium (image, audio, text, files) and a guide for every tool Aperi'Solve runs.
 NavTitle: Overview
 Order: 1
@@ -43,7 +43,9 @@ and open a tool's guide when you need the exact command.
 
 ## Start here
 
-New to steganography challenges? Read the
+New to the subject? Start with
+[what is steganography?](/wiki/what-is-steganography). New to steganography
+challenges? Read the
 [methodology](/wiki/methodology) once, then drive every challenge from the
 [cheatsheet](/cheatsheet). New to Aperi'Solve itself? See
 [getting started](/wiki/getting-started).

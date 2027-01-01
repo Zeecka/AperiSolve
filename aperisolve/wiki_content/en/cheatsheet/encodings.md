@@ -1,4 +1,4 @@
-Title: Encodings & Esolangs Cheatsheet - CyberChef, Base-N, Morse, QR
+Title: Encodings & Esolangs Cheatsheet - Base-N, QR
 Description: A copy-paste reference for the encodings a recovered CTF payload turns out to be: base-N, hex, Morse, Braille, QR/barcodes, and esoteric languages - with CyberChef, dcode and command-line decoders for each.
 NavTitle: Encodings
 Order: 60

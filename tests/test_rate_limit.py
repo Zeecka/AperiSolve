@@ -26,6 +26,17 @@ def test_localhost_is_exempt(client: FlaskClient) -> None:
     assert 429 not in codes
 
 
+def test_forwarded_loopback_is_not_exempt(client: FlaskClient) -> None:
+    """Claiming to be loopback in X-Forwarded-For does not lift the limits."""
+    env = {"REMOTE_ADDR": "203.0.113.13"}
+    headers = {"X-Forwarded-For": "127.0.0.1", "X-Forwarded-Proto": "https"}
+    codes = [
+        client.post("/upload", environ_base=env, headers=headers).status_code
+        for _ in range(UPLOAD_LIMIT_PER_MINUTE + 1)
+    ]
+    assert codes[-1] == 429
+
+
 def test_pages_are_never_limited(client: FlaskClient) -> None:
     """Only expensive endpoints are limited; pages stay unthrottled."""
     env = {"REMOTE_ADDR": "203.0.113.11"}

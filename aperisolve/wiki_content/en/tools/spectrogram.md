@@ -1,4 +1,4 @@
-Title: Spectrogram - Reveal Hidden Images and Tones in Audio
+Title: Spectrogram - Find Images Hidden in Audio
 Description: How Aperi'Solve turns an uploaded audio file into a spectrogram and waveform, why CTF flags are so often drawn into the spectrogram, and how to read both views.
 Order: 270
 

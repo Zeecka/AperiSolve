@@ -1,4 +1,4 @@
-Title: Audio Steganography Cheatsheet - Spectrogram, WAV LSB, SSTV
+Title: Audio Steganography Cheatsheet - LSB, SSTV
 Description: A copy-paste command checklist for audio steganography CTFs: spectrogram first, stereo/phase tricks, WAV sample LSB, SSTV/DTMF/FSK signalling decode, and password-protected containers, ordered most-common first.
 NavTitle: Audio
 Order: 20

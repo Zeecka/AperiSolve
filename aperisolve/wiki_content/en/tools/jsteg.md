@@ -1,4 +1,4 @@
-Title: jsteg - Extract LSB Data from JPEG DCT Coefficients
+Title: jsteg - Extract LSB Data from JPEG Files
 Description: How jsteg hides and reveals data in the least significant bits of JPEG DCT coefficients, how Aperi'Solve runs it, and how to install it with Go.
 Order: 200
 

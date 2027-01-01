@@ -1,4 +1,4 @@
-Title: pngcheck - Verify PNG Structure and Find Corrupt Chunks
+Title: pngcheck - Verify PNG Chunks and Structure
 Description: How pngcheck verifies PNG files chunk by chunk, how Aperi'Solve runs it in verbose mode, and what CRC errors and extra chunks mean in CTF challenges.
 Order: 160
 

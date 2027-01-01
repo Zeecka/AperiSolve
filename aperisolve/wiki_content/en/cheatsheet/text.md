@@ -1,4 +1,4 @@
-Title: Text & Unicode Steganography Cheatsheet - Whitespace, Zero-Width
+Title: Text Steganography Cheatsheet - Zero-Width
 Description: A copy-paste command checklist for text steganography CTFs: whitespace/SNOW extraction, zero-width and tag-character Unicode smuggling, variation-selector emoji payloads, bidi and homoglyph tricks, with the exact tools to detect and decode each.
 NavTitle: Text
 Order: 30

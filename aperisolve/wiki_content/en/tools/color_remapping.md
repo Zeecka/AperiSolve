@@ -1,4 +1,4 @@
-Title: Color Remapping - Reveal Hidden Data with Palette Transforms
+Title: Color Remapping - Reveal Hidden Image Data
 Description: How Aperi'Solve's color remapping analyzer applies random 256-value lookup tables to image channels to make near-invisible steganography stand out.
 Order: 150
 

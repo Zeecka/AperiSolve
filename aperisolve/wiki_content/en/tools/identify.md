@@ -1,4 +1,4 @@
-Title: identify - Inspect Image Properties with ImageMagick
+Title: identify - Image Properties with ImageMagick
 Description: How ImageMagick's identify -verbose exposes image format, depth, colorspace, statistics and embedded text properties where CTF challenges hide data.
 Order: 230
 

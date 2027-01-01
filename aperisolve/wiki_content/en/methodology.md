@@ -1,4 +1,4 @@
-Title: Steganography Methodology - How to Approach Any File
+Title: Steganography Methodology - Triage Any File
 Description: A repeatable triage workflow for steganography and CTF forensics: identify the real container, enumerate high-signal locations (metadata, appended data, embedded files), then apply content-level extraction, ordered by likelihood.
 NavTitle: Methodology
 Order: 20

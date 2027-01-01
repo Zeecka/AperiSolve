@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-18 08:16+0100\n"
+"POT-Creation-Date: 2027-01-01 12:53+0100\n"
 "PO-Revision-Date: 2026-07-05 13:23+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -18,51 +18,51 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: aperisolve/app.py:217
+#: aperisolve/app.py:218
 msgid "Image size exceeded"
 msgstr "Taille d'image dépassée"
 
-#: aperisolve/app.py:222
+#: aperisolve/app.py:223
 msgid "Resource not found"
 msgstr "Ressource introuvable"
 
-#: aperisolve/app.py:227
+#: aperisolve/app.py:228
 msgid "Too many requests, please slow down."
 msgstr "Trop de requêtes, veuillez ralentir."
 
-#: aperisolve/app.py:400 aperisolve/app.py:407
+#: aperisolve/app.py:402 aperisolve/app.py:409
 msgid "No image provided"
 msgstr "Aucune image fournie"
 
-#: aperisolve/app.py:515 aperisolve/app.py:523
+#: aperisolve/app.py:518 aperisolve/app.py:526
 msgid "Results not ready yet..."
 msgstr "Résultats pas encore prêts..."
 
-#: aperisolve/app.py:645
+#: aperisolve/app.py:648
 #, python-format
 msgid "Image must be at least %(min)d seconds old. Current age: %(age)ds"
 msgstr "L'image doit avoir au moins %(min)d secondes. Âge actuel : %(age)ds"
 
-#: aperisolve/app.py:661
+#: aperisolve/app.py:664
 msgid "Image uploaded from multiple IP addresses. Removal is not allowed."
 msgstr ""
 "Image téléversée depuis plusieurs adresses IP. La suppression n'est pas "
 "autorisée."
 
-#: aperisolve/app.py:677
+#: aperisolve/app.py:680
 msgid "Failed to remove image"
 msgstr "Échec de la suppression de l'image"
 
-#: aperisolve/app.py:688
+#: aperisolve/app.py:691
 msgid "No password to remove"
 msgstr "Aucun mot de passe à supprimer"
 
-#: aperisolve/app.py:696
+#: aperisolve/app.py:699
 #, python-format
 msgid "Submission must be at least %(min)d seconds old. Current age: %(age)ds"
 msgstr "La soumission doit avoir au moins %(min)d secondes. Âge actuel : %(age)ds"
 
-#: aperisolve/app.py:713
+#: aperisolve/app.py:716
 msgid ""
 "Submission uploaded from multiple IP addresses. Password removal is not "
 "allowed."
@@ -70,7 +70,7 @@ msgstr ""
 "Soumission téléversée depuis plusieurs adresses IP. La suppression du mot"
 " de passe n'est pas autorisée."
 
-#: aperisolve/app.py:728
+#: aperisolve/app.py:731
 msgid "Failed to remove password"
 msgstr "Échec de la suppression du mot de passe"
 
@@ -360,21 +360,21 @@ msgstr ""
 "sur Aperi'Solve ?"
 
 #: aperisolve/templates/base.html:64 aperisolve/templates/footer.html:39
-#: aperisolve/templates/wiki.html:65 aperisolve/wiki.py:239
+#: aperisolve/templates/wiki.html:66 aperisolve/wiki.py:242
 msgid "Wiki"
 msgstr "Wiki"
 
 #: aperisolve/templates/base.html:65 aperisolve/templates/cheatsheet.html:42
 #: aperisolve/templates/footer.html:42 aperisolve/templates/map.html:16
-#: aperisolve/wiki.py:240
+#: aperisolve/wiki.py:243
 msgid "Cheatsheet"
 msgstr "Cheatsheet"
 
-#: aperisolve/wiki.py:241
+#: aperisolve/wiki.py:244
 msgid "Techniques"
 msgstr "Techniques"
 
-#: aperisolve/wiki.py:242
+#: aperisolve/wiki.py:245
 msgid "Tools"
 msgstr "Outils"
 
@@ -390,17 +390,17 @@ msgstr "Navigation principale"
 msgid "Image preview"
 msgstr "Aperçu de l'image"
 
-#: aperisolve/templates/cheatsheet.html:41 aperisolve/templates/wiki.html:64
+#: aperisolve/templates/cheatsheet.html:41 aperisolve/templates/wiki.html:65
 msgid "Home"
 msgstr "Accueil"
 
-#: aperisolve/templates/cheatsheet.html:47 aperisolve/templates/wiki.html:71
+#: aperisolve/templates/cheatsheet.html:47 aperisolve/templates/wiki.html:72
 msgid "This page has not been translated yet; showing the English version."
 msgstr "Cette page n'a pas encore été traduite ; la version anglaise est affichée."
 
 #: aperisolve/templates/cheatsheet.html:56
-#: aperisolve/templates/cheatsheet.html:57 aperisolve/templates/wiki.html:94
-#: aperisolve/templates/wiki.html:95
+#: aperisolve/templates/cheatsheet.html:57 aperisolve/templates/wiki.html:96
+#: aperisolve/templates/wiki.html:97
 msgid "On this page"
 msgstr "Sur cette page"
 
@@ -413,74 +413,135 @@ msgid "Sponsor"
 msgstr "Sponsoriser"
 
 #: aperisolve/templates/index.html:2
-msgid "Aperi'Solve - Online Image Steganography Analyzer"
-msgstr "Aperi'Solve - Analyseur de stéganographie d'images en ligne"
+msgid "Steganography Decoder & Image Analyzer - Aperi'Solve"
+msgstr "Décodeur de stéganographie et analyse d'images - Aperi'Solve"
 
 #: aperisolve/templates/index.html:3
 msgid ""
-"Free online steganography analysis: layer/bit-plane extraction plus "
-"zsteg, steghide, binwalk, exiftool, foremost, outguess and more on PNG, "
-"JPG, GIF, BMP, TIFF and WebP images."
+"Free online steganography decoder: extract bit planes and run zsteg, "
+"steghide, binwalk, exiftool, foremost, outguess and more on PNG, JPG, "
+"GIF, BMP, TIFF and WebP images."
 msgstr ""
-"Analyse de stéganographie en ligne gratuite : extraction de plans de bits"
-" et de calques, plus zsteg, steghide, binwalk, exiftool, foremost, "
-"outguess et bien d'autres sur les images PNG, JPG, GIF, BMP, TIFF et "
-"WebP."
+"Décodeur de stéganographie en ligne gratuit : plans de bits, zsteg, "
+"steghide, binwalk, exiftool, foremost, outguess et d'autres outils sur "
+"les images PNG, JPG, GIF, BMP, TIFF et WebP."
 
-#: aperisolve/templates/index.html:28
-msgid "What is this?"
-msgstr "Qu'est-ce que c'est ?"
+#: aperisolve/templates/index.html:15
+msgid ""
+"Online platform performing layer analysis and steganography detection on "
+"images with zsteg, steghide, binwalk, exiftool and more."
+msgstr ""
+"Plateforme en ligne d'analyse par calques et de détection de "
+"stéganographie dans les images, avec zsteg, steghide, binwalk, exiftool "
+"et d'autres outils."
+
+#: aperisolve/templates/index.html:25
+msgid "Online steganography decoder and image analyzer"
+msgstr "Décodeur de stéganographie et analyseur d'images en ligne"
+
+#: aperisolve/templates/index.html:29
+msgid "What it checks"
+msgstr "Ce que l'outil analyse"
 
 #: aperisolve/templates/index.html:30
+#, python-format
 msgid ""
-"Aperi'Solve is an online platform which performs layer analysis on "
-"images.\n"
-"      The platform also uses zsteg, steghide, outguess, exiftool, "
-"binwalk, foremost and strings\n"
-"      for deeper steganography analysis. Supports: PNG, JPG, GIF, BMP, "
-"JPEG, JFIF, JPE, TIFF..."
+"Upload one file and Aperi'Solve runs every tool that supports its format,"
+" then shows the results on one page. For an image, it splits the colors "
+"into bit planes and remaps the palette to show what the eye cannot see. "
+"It searches the pixels of a PNG with <a "
+"href=\"%(prefix)s/wiki/tools/zsteg\">zsteg</a>, tries to extract hidden "
+"files with <a href=\"%(prefix)s/wiki/tools/steghide\">steghide</a>, jsteg"
+" and OpenStego, looks for embedded files with <a "
+"href=\"%(prefix)s/wiki/tools/binwalk\">binwalk</a> and foremost, and "
+"reads the metadata with <a "
+"href=\"%(prefix)s/wiki/tools/exiftool\">exiftool</a>. Audio and PDF files"
+" are accepted too, with a spectrogram and PDF tools."
 msgstr ""
-"Aperi'Solve est une plateforme en ligne qui effectue une analyse par "
-"calques des images. La plateforme utilise également zsteg, steghide, "
-"outguess, exiftool, binwalk, foremost et strings pour une analyse de "
-"stéganographie plus poussée. Formats supportés : PNG, JPG, GIF, BMP, "
-"JPEG, JFIF, JPE, TIFF..."
+"Envoyez un fichier : Aperi'Solve lance tous les outils compatibles avec "
+"son format et affiche les résultats sur une seule page. Pour une image, "
+"il sépare les couleurs en plans de bits et modifie la palette pour "
+"montrer ce que l'œil ne voit pas. Il fouille les pixels d'un PNG avec <a "
+"href=\"%(prefix)s/wiki/tools/zsteg\">zsteg</a>, essaie d'extraire des "
+"fichiers cachés avec <a "
+"href=\"%(prefix)s/wiki/tools/steghide\">steghide</a>, jsteg et OpenStego,"
+" cherche des fichiers imbriqués avec <a "
+"href=\"%(prefix)s/wiki/tools/binwalk\">binwalk</a> et foremost, et lit "
+"les métadonnées avec <a "
+"href=\"%(prefix)s/wiki/tools/exiftool\">exiftool</a>. Les fichiers audio "
+"et PDF sont aussi acceptés, avec un spectrogramme et des outils PDF."
 
-#: aperisolve/templates/index.html:38
-msgid "File"
-msgstr "Fichier"
+#: aperisolve/templates/index.html:31
+#, python-format
+msgid ""
+"New to the subject? Read <a href=\"%(prefix)s/wiki/what-is-"
+"steganography\">what is steganography?</a>"
+msgstr ""
+"Vous débutez ? Lisez <a href=\"%(prefix)s/wiki/what-is-steganography\">qu"
+"'est-ce que la stéganographie ?</a>"
+
+#: aperisolve/templates/index.html:32
+msgid "How to use it"
+msgstr "Comment l'utiliser"
+
+#: aperisolve/templates/index.html:34
+msgid ""
+"Choose the original file. A screenshot or a copy sent through a chat app "
+"is often recompressed, which destroys the hidden data."
+msgstr ""
+"Choisissez le fichier d'origine. Une capture d'écran ou une copie envoyée"
+" par messagerie est souvent recompressée, ce qui détruit les données "
+"cachées."
+
+#: aperisolve/templates/index.html:35
+msgid ""
+"Add the password if you have one. steghide, OpenStego, jpseek and "
+"OutGuess will try it."
+msgstr ""
+"Ajoutez le mot de passe si vous en avez un. steghide, OpenStego, jpseek "
+"et OutGuess l'essaieront."
+
+#: aperisolve/templates/index.html:36
+msgid "Turn on deep analysis to add the slower tools, OutGuess and stegoveritas."
+msgstr ""
+"Activez l'analyse approfondie pour ajouter les outils plus lents, "
+"OutGuess et stegoveritas."
+
+#: aperisolve/templates/index.html:37
+msgid ""
+"Start the analysis. The results appear as each tool finishes, and the "
+"result page has a link you can share."
+msgstr ""
+"Lancez l'analyse. Les résultats s'affichent dès qu'un outil a terminé, et"
+" la page de résultats a un lien que vous pouvez partager."
+
+#: aperisolve/templates/index.html:39
+msgid "Nothing found?"
+msgstr "Rien trouvé ?"
 
 #: aperisolve/templates/index.html:40
-msgid "📂 Drag and drop a file here or click to select"
-msgstr "📂 Glissez-déposez un fichier ici ou cliquez pour sélectionner"
-
-#: aperisolve/templates/index.html:45
-msgid "Choose a file"
-msgstr "Choisir un fichier"
-
-#: aperisolve/templates/index.html:52
-msgid "Password"
-msgstr "Mot de passe"
-
-#: aperisolve/templates/index.html:52
-msgid "(optional)"
-msgstr "(optionnel)"
-
-#: aperisolve/templates/index.html:53
-msgid "Enter password if required"
-msgstr "Entrez un mot de passe si nécessaire"
-
-#: aperisolve/templates/index.html:60
-msgid "Deep analysis"
-msgstr "Analyse approfondie"
-
-#: aperisolve/templates/index.html:60
-msgid "(slower, more thorough)"
-msgstr "(plus lente, plus complète)"
-
-#: aperisolve/templates/index.html:66
-msgid "Analyze File"
-msgstr "Analyser le fichier"
+#, python-format
+msgid ""
+"An empty result does not prove that the file is clean. Look at each bit "
+"plane yourself: a QR code or a short text is often visible in only one of"
+" them. Read the metadata and the strings too. They may contain the "
+"password, and you can upload the file again with it. The <a "
+"href=\"%(prefix)s/cheatsheet\">cheatsheet</a> lists what to try for each "
+"file type, and the <a "
+"href=\"%(prefix)s/wiki/methodology\">methodology</a> gives the order to "
+"follow. If a tool extracts a file, analyze that file as well: challenges "
+"often hide one inside another."
+msgstr ""
+"Un résultat vide ne prouve pas que le fichier est sain. Regardez vous-"
+"même chaque plan de bits : un QR code ou un texte court n'est souvent "
+"visible que dans un seul. Lisez aussi les métadonnées et les chaînes de "
+"caractères. Elles contiennent parfois le mot de passe, et vous pouvez "
+"alors renvoyer le fichier avec. La <a "
+"href=\"%(prefix)s/cheatsheet\">cheatsheet</a> liste ce qu'il faut essayer"
+" pour chaque type de fichier, et la <a "
+"href=\"%(prefix)s/wiki/methodology\">méthodologie</a> donne l'ordre à "
+"suivre. Si un outil extrait un fichier, analysez-le aussi : les "
+"challenges en cachent souvent un dans un autre."
 
 #: aperisolve/templates/map.html:2 aperisolve/templates/map.html:18
 msgid "Steganography decision tree"
@@ -536,19 +597,89 @@ msgstr "Aucune soumission à parcourir pour l'instant."
 msgid "Analyze an image"
 msgstr "Analyser une image"
 
-#: aperisolve/templates/wiki.html:40
+#: aperisolve/templates/wiki.html:41
 msgid "Wiki navigation"
 msgstr "Navigation du wiki"
 
-#: aperisolve/templates/wiki.html:43
+#: aperisolve/templates/wiki.html:44
 msgid "Search the wiki…"
 msgstr "Rechercher dans le wiki…"
 
-#: aperisolve/templates/wiki.html:44
+#: aperisolve/templates/wiki.html:45
 msgid "Search the wiki"
 msgstr "Rechercher dans le wiki"
 
-#: aperisolve/templates/wiki.html:78
+#: aperisolve/templates/wiki.html:80
 msgid "Page navigation"
 msgstr "Navigation des pages"
+
+#: aperisolve/templates/partials/upload_form.html:8
+#, python-format
+msgid "Run %(tool)s online"
+msgstr "Lancer %(tool)s en ligne"
+
+#: aperisolve/templates/partials/upload_form.html:10
+#, python-format
+msgid ""
+"%(tool)s runs on your file together with every other Aperi'Solve tool "
+"that supports its format. All the results are shown on one page."
+msgstr ""
+"%(tool)s est lancé sur votre fichier avec tous les autres outils "
+"d'Aperi'Solve compatibles avec son format. Tous les résultats s'affichent"
+" sur une seule page."
+
+#: aperisolve/templates/partials/upload_form.html:13
+msgid "What is this?"
+msgstr "Qu'est-ce que c'est ?"
+
+#: aperisolve/templates/partials/upload_form.html:15
+msgid ""
+"Aperi'Solve is an online platform which performs layer analysis on "
+"images.\n"
+"      The platform also uses zsteg, steghide, outguess, exiftool, "
+"binwalk, foremost and strings\n"
+"      for deeper steganography analysis. Supports: PNG, JPG, GIF, BMP, "
+"JPEG, JFIF, JPE, TIFF..."
+msgstr ""
+"Aperi'Solve est une plateforme en ligne qui effectue une analyse par "
+"calques des images. La plateforme utilise également zsteg, steghide, "
+"outguess, exiftool, binwalk, foremost et strings pour une analyse de "
+"stéganographie plus poussée. Formats supportés : PNG, JPG, GIF, BMP, "
+"JPEG, JFIF, JPE, TIFF..."
+
+#: aperisolve/templates/partials/upload_form.html:24
+msgid "File"
+msgstr "Fichier"
+
+#: aperisolve/templates/partials/upload_form.html:26
+msgid "📂 Drag and drop a file here or click to select"
+msgstr "📂 Glissez-déposez un fichier ici ou cliquez pour sélectionner"
+
+#: aperisolve/templates/partials/upload_form.html:31
+msgid "Choose a file"
+msgstr "Choisir un fichier"
+
+#: aperisolve/templates/partials/upload_form.html:38
+msgid "Password"
+msgstr "Mot de passe"
+
+#: aperisolve/templates/partials/upload_form.html:38
+msgid "(optional)"
+msgstr "(optionnel)"
+
+#: aperisolve/templates/partials/upload_form.html:39
+msgid "Enter password if required"
+msgstr "Entrez un mot de passe si nécessaire"
+
+#: aperisolve/templates/partials/upload_form.html:46
+msgid "Deep analysis"
+msgstr "Analyse approfondie"
+
+#: aperisolve/templates/partials/upload_form.html:46
+msgid "(slower, more thorough)"
+msgstr "(plus lente, plus complète)"
+
+#: aperisolve/templates/partials/upload_form.html:52
+msgid "Analyze File"
+msgstr "Analyser le fichier"
 

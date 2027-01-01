@@ -1,4 +1,4 @@
-Title: Video Steganography - Frames, Subtitle Tracks & Container Tricks
+Title: Video Steganography - Frames & Subtitles
 Description: How data hides in video files and how to recover it: probe the container, extract and analyze frames, pull subtitle/attachment/chapter tracks, carve trailing data past the moov atom, and reach the audio track - with ffmpeg and mkvextract commands.
 Order: 25
 

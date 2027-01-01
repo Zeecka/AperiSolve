@@ -19,6 +19,7 @@ from redis import Redis
 from redis.exceptions import RedisError
 from rq import Queue
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.wrappers.response import Response as WerkzeugResponse
 
 from .analyzers.registry import archive_tools, tool_order
@@ -301,11 +302,12 @@ def _sitemap_entries() -> list[tuple[str, str | None, list[tuple[str, str]]]]:
     home_alts = alternates_for("/")
     entries: list[tuple[str, str | None, list[tuple[str, str]]]] = [("/", None, home_alts)]
     entries += [(f"/{lang}/", None, home_alts) for lang in PREFIX_LANGS]
-    # The standalone cheatsheet is English-only for now; only the English URL is
-    # indexable (prefixed languages fall back and canonicalize to it).
-    entries.append(
+    # The standalone cheatsheet and its map are English-only for now; only the
+    # English URLs are indexable (prefixed languages canonicalize to them).
+    entries += [
         ("/cheatsheet", cheatsheet_lastmod(), alternates_for("/cheatsheet", [DEFAULT_LANG])),
-    )
+        ("/cheatsheet/map", None, alternates_for("/cheatsheet/map", [DEFAULT_LANG])),
+    ]
     for page in wiki_pages():
         langs = translated_langs(page.slug)
         alts = alternates_for(page.path, [DEFAULT_LANG, *langs])
@@ -735,6 +737,9 @@ def create_app() -> Flask:
     """Create flask application with routes."""
     initialize_sentry()
     app = Flask(__name__)
+    # Scheme only, so trailing-slash redirects stay on HTTPS. x_for must stay 0:
+    # loopback skips the rate limits, so remote_addr cannot come from a header.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=1)
     _configure_app(app)
     _register_error_handlers(app)
     _register_page_routes(app)
