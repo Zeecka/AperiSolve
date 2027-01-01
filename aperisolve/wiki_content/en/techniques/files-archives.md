@@ -1,4 +1,4 @@
-Title: Files & Archives - Magic Bytes, Polyglots, Carving & Documents
+Title: Files & Archives - Magic Bytes & Polyglots
 Description: File-structure steganography: magic bytes and appended data, polyglots (mitra/truepolyglot), ZIP known-plaintext attacks (bkcrack), PDF revisions and object streams, Office VBA macros, SVG/NTFS-ADS/git tricks, pcap forensics, and carving with binwalk/foremost.
 Order: 40
 

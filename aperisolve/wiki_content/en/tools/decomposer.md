@@ -1,4 +1,4 @@
-Title: Bit-Plane Decomposer - Visualize Hidden Data in Image Bits
+Title: Bit-Plane Decomposer - See Hidden Image Data
 Description: How Aperi'Solve's bit-plane decomposer splits an image into per-channel bit planes and superimposed views to reveal LSB steganography visually.
 Order: 140
 

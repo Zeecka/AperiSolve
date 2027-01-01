@@ -1,4 +1,4 @@
-Title: Audio Steganography - Spectrograms, LSB, SSTV & DTMF
+Title: Audio Steganography - Spectrogram, LSB, SSTV
 Description: How data hides in audio and how to recover it: spectrogram-drawn messages, WAV sample LSB, DTMF and SSTV signalling, Morse and FSK tones, DeepSound and MP3Stego containers, and WAV header tricks.
 Order: 20
 

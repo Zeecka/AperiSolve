@@ -5,6 +5,7 @@ import json
 from flask.testing import FlaskClient
 
 from aperisolve.analyzers.registry import discover_analyzers
+from aperisolve.i18n import SUPPORTED_LANGS
 from aperisolve.wiki import load_page, wiki_pages, wiki_tool_names
 
 
@@ -93,6 +94,13 @@ def test_upload_form_only_on_two_tool_pages(client: FlaskClient) -> None:
         expected = int(path in with_form)
         for element_id in ("upload-form", "browse-btn", "result-analyzers"):
             assert html.count(f'id="{element_id}"') == expected, (path, element_id)
+
+
+def test_wiki_titles_fit_in_search_results() -> None:
+    """Search engines cut titles after about 65 characters, site name included."""
+    titles = [page.title for lang in SUPPORTED_LANGS for page in wiki_pages(lang)]
+    too_long = [title for title in titles if len(f"{title} - Aperi'Solve") > 65]
+    assert not too_long
 
 
 def test_wiki_heading_permalinks(client: FlaskClient) -> None:

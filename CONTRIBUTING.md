@@ -72,6 +72,9 @@ The in-app wiki (`/wiki/`) is plain Markdown — the easiest way to contribute:
   Order: 150
   ```
 
+- Keep `Title` under 50 characters with the main keyword first: ` - Aperi'Solve`
+  is added after it, and search engines cut long titles. Use `NavTitle` when the
+  sidebar needs a different label.
 - `Order` controls the position within a sidebar section (tools use 100–260).
 - Use fenced code blocks for commands; a copy button is added automatically.
   Callout boxes are available via python-markdown admonitions

@@ -1,4 +1,4 @@
-Title: stegoveritas - Image Transforms for Visual Steganography
+Title: stegoveritas - Visual Image Transforms
 Description: How Aperi'Solve runs StegoVeritas' image transforms (filters, colour planes, sharpness, inversions) on deep analysis, what is left out because the decomposer covers it, and how to use it locally.
 Order: 125
 

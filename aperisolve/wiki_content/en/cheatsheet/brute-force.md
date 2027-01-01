@@ -1,4 +1,4 @@
-Title: Passwords & Brute-Force Cheatsheet - stegseek, John, fcrackzip
+Title: Password Brute-Force Cheatsheet - stegseek
 Description: A copy-paste command checklist for cracking steganography and archive passphrases in CTFs: guess before brute-forcing, stegseek for steghide, John/hashcat for ZIP/PDF/Office, fcrackzip, and bkcrack known-plaintext, ordered by likelihood.
 NavTitle: Brute-force
 Order: 70

@@ -1,4 +1,4 @@
-Title: stegoveritas frames - Extract Every Frame of an Animated GIF or APNG
+Title: stegoveritas frames - GIF and APNG Frames
 Description: How Aperi'Solve splits animated GIFs and APNGs into individual frames with StegoVeritas, when it runs, and how to do it locally.
 Order: 126
 

@@ -1,4 +1,4 @@
-Title: OpenStego - Extract Randomized LSB Steganography
+Title: OpenStego - Extract Randomized LSB Data
 Description: How OpenStego hides AES-encrypted data with the RandomLSB algorithm, how Aperi'Solve extracts it with your password, and how to use the GUI and CLI locally.
 Order: 220
 

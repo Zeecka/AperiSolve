@@ -1,4 +1,4 @@
-Title: Encodings & Obfuscation - Recognize and Decode a Recovered Payload
+Title: Encodings & Obfuscation - Decode a Payload
 Description: A recognition-and-decoding reference for CTF payloads: base64/32/16 and other bases, binary and integer text, XOR and classical ciphers (Caesar/ROT, Vigenere, Atbash, rail fence), Morse and Braille, QR and barcodes, and CyberChef Magic for nested chains.
 Order: 60
 

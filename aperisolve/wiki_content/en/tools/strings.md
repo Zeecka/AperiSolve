@@ -1,4 +1,4 @@
-Title: strings - Find Readable Text Inside Image Files
+Title: strings - Find Readable Text in Any File
 Description: How the strings command extracts printable text from images, how to spot flags and passwords in its output, and useful flags for CTF steganography.
 Order: 250
 

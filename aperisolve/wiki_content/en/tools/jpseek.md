@@ -1,4 +1,4 @@
-Title: JPHide/JPSeek - Extract JPHide Payloads from JPEG
+Title: JPHide/JPSeek - Extract Data from JPEG
 Description: How JPHide spreads hidden data across JPEG DCT coefficients, how Aperi'Solve runs JPSeek with your passphrase, and how to build the jphs tools locally.
 Order: 210
 

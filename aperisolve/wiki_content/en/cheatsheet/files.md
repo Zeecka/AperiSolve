@@ -1,4 +1,4 @@
-Title: Files & Archives Steganography Cheatsheet - Carving, Polyglots, ZIP
+Title: File Steganography Cheatsheet - ZIP, Polyglots
 Description: A copy-paste command checklist for file-structure CTFs: appended data and carving with binwalk/foremost, polyglot detection, ZIP/Office/PDF extraction, and known-plaintext ZIP cracking with bkcrack, ordered most-common first.
 NavTitle: Files & Archives
 Order: 40

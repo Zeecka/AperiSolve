@@ -1,4 +1,4 @@
-Title: Network & PCAP Forensics Cheatsheet - tshark, USB, DNS Exfil
+Title: Network & PCAP Cheatsheet - tshark, USB, DNS
 Description: A copy-paste command checklist for network-capture CTFs: triage with capinfos and tshark, extract files and HTTP objects, decode USB keyboard/mouse HID, and spot DNS/ICMP exfiltration, ordered most-common first.
 NavTitle: Network / PCAP
 Order: 50

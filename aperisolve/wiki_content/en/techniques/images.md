@@ -1,4 +1,4 @@
-Title: Image Steganography - LSB, Bit Planes, PNG, JPEG & GIF
+Title: Image Steganography - LSB, PNG, JPEG & GIF
 Description: How data is hidden in images and how to recover it: LSB and bit-plane techniques, PNG chunks and structure tricks, JPEG DCT-domain tools, GIF/APNG frames, palettes and frequency-domain analysis.
 Order: 10
 

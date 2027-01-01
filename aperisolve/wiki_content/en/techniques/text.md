@@ -1,5 +1,6 @@
-Title: Text & Unicode Steganography - Whitespace, Zero-Width & Homoglyphs
+Title: Text Steganography - Unicode & Zero-Width
 Description: How data hides in plain text: whitespace (SNOW), zero-width Unicode, tag-character ASCII smuggling, variation-selector emoji smuggling, bidi overrides, homoglyphs, exotic encodings and esolangs - with the tools to detect and decode each.
+NavTitle: Text & Unicode Steganography
 Order: 30
 
 # Text & Unicode steganography

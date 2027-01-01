@@ -1,4 +1,4 @@
-Title: Image Steganography Cheatsheet - PNG, JPEG, GIF Commands
+Title: Image Steganography Cheatsheet - PNG, JPEG
 Description: A copy-paste command checklist for image steganography CTFs: zsteg/pngcheck/bit-plane recipes for PNG and BMP, steghide/stegseek/outguess for JPEG, and frame/palette tricks for GIF and APNG, ordered most-common first.
 NavTitle: Image
 Order: 10
