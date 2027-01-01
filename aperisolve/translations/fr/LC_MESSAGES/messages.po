@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 12:49+0100\n"
+"POT-Creation-Date: 2027-01-01 12:50+0100\n"
 "PO-Revision-Date: 2026-07-05 13:23+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -360,21 +360,21 @@ msgstr ""
 "sur Aperi'Solve ?"
 
 #: aperisolve/templates/base.html:64 aperisolve/templates/footer.html:39
-#: aperisolve/templates/wiki.html:65 aperisolve/wiki.py:239
+#: aperisolve/templates/wiki.html:65 aperisolve/wiki.py:242
 msgid "Wiki"
 msgstr "Wiki"
 
 #: aperisolve/templates/base.html:65 aperisolve/templates/cheatsheet.html:42
 #: aperisolve/templates/footer.html:42 aperisolve/templates/map.html:16
-#: aperisolve/wiki.py:240
+#: aperisolve/wiki.py:243
 msgid "Cheatsheet"
 msgstr "Cheatsheet"
 
-#: aperisolve/wiki.py:241
+#: aperisolve/wiki.py:244
 msgid "Techniques"
 msgstr "Techniques"
 
-#: aperisolve/wiki.py:242
+#: aperisolve/wiki.py:245
 msgid "Tools"
 msgstr "Outils"
 
@@ -399,8 +399,8 @@ msgid "This page has not been translated yet; showing the English version."
 msgstr "Cette page n'a pas encore été traduite ; la version anglaise est affichée."
 
 #: aperisolve/templates/cheatsheet.html:56
-#: aperisolve/templates/cheatsheet.html:57 aperisolve/templates/wiki.html:94
-#: aperisolve/templates/wiki.html:95
+#: aperisolve/templates/cheatsheet.html:57 aperisolve/templates/wiki.html:95
+#: aperisolve/templates/wiki.html:96
 msgid "On this page"
 msgstr "Sur cette page"
 
@@ -431,65 +431,10 @@ msgid "Online steganography decoder and image analyzer"
 msgstr "Décodeur de stéganographie et analyseur d'images en ligne"
 
 #: aperisolve/templates/index.html:29
-msgid "What is this?"
-msgstr "Qu'est-ce que c'est ?"
-
-#: aperisolve/templates/index.html:31
-msgid ""
-"Aperi'Solve is an online platform which performs layer analysis on "
-"images.\n"
-"      The platform also uses zsteg, steghide, outguess, exiftool, "
-"binwalk, foremost and strings\n"
-"      for deeper steganography analysis. Supports: PNG, JPG, GIF, BMP, "
-"JPEG, JFIF, JPE, TIFF..."
-msgstr ""
-"Aperi'Solve est une plateforme en ligne qui effectue une analyse par "
-"calques des images. La plateforme utilise également zsteg, steghide, "
-"outguess, exiftool, binwalk, foremost et strings pour une analyse de "
-"stéganographie plus poussée. Formats supportés : PNG, JPG, GIF, BMP, "
-"JPEG, JFIF, JPE, TIFF..."
-
-#: aperisolve/templates/index.html:39
-msgid "File"
-msgstr "Fichier"
-
-#: aperisolve/templates/index.html:41
-msgid "📂 Drag and drop a file here or click to select"
-msgstr "📂 Glissez-déposez un fichier ici ou cliquez pour sélectionner"
-
-#: aperisolve/templates/index.html:46
-msgid "Choose a file"
-msgstr "Choisir un fichier"
-
-#: aperisolve/templates/index.html:53
-msgid "Password"
-msgstr "Mot de passe"
-
-#: aperisolve/templates/index.html:53
-msgid "(optional)"
-msgstr "(optionnel)"
-
-#: aperisolve/templates/index.html:54
-msgid "Enter password if required"
-msgstr "Entrez un mot de passe si nécessaire"
-
-#: aperisolve/templates/index.html:61
-msgid "Deep analysis"
-msgstr "Analyse approfondie"
-
-#: aperisolve/templates/index.html:61
-msgid "(slower, more thorough)"
-msgstr "(plus lente, plus complète)"
-
-#: aperisolve/templates/index.html:67
-msgid "Analyze File"
-msgstr "Analyser le fichier"
-
-#: aperisolve/templates/index.html:86
 msgid "What it checks"
 msgstr "Ce que l'outil analyse"
 
-#: aperisolve/templates/index.html:87
+#: aperisolve/templates/index.html:30
 #, python-format
 msgid ""
 "Upload one file and Aperi'Solve runs every tool that supports its format,"
@@ -517,11 +462,11 @@ msgstr ""
 "href=\"%(prefix)s/wiki/tools/exiftool\">exiftool</a>. Les fichiers audio "
 "et PDF sont aussi acceptés, avec un spectrogramme et des outils PDF."
 
-#: aperisolve/templates/index.html:88
+#: aperisolve/templates/index.html:31
 msgid "How to use it"
 msgstr "Comment l'utiliser"
 
-#: aperisolve/templates/index.html:90
+#: aperisolve/templates/index.html:33
 msgid ""
 "Choose the original file. A screenshot or a copy sent through a chat app "
 "is often recompressed, which destroys the hidden data."
@@ -530,7 +475,7 @@ msgstr ""
 " par messagerie est souvent recompressée, ce qui détruit les données "
 "cachées."
 
-#: aperisolve/templates/index.html:91
+#: aperisolve/templates/index.html:34
 msgid ""
 "Add the password if you have one. steghide, OpenStego, jpseek and "
 "OutGuess will try it."
@@ -538,13 +483,13 @@ msgstr ""
 "Ajoutez le mot de passe si vous en avez un. steghide, OpenStego, jpseek "
 "et OutGuess l'essaieront."
 
-#: aperisolve/templates/index.html:92
+#: aperisolve/templates/index.html:35
 msgid "Turn on deep analysis to add the slower tools, OutGuess and stegoveritas."
 msgstr ""
 "Activez l'analyse approfondie pour ajouter les outils plus lents, "
 "OutGuess et stegoveritas."
 
-#: aperisolve/templates/index.html:93
+#: aperisolve/templates/index.html:36
 msgid ""
 "Start the analysis. The results appear as each tool finishes, and the "
 "result page has a link you can share."
@@ -552,11 +497,11 @@ msgstr ""
 "Lancez l'analyse. Les résultats s'affichent dès qu'un outil a terminé, et"
 " la page de résultats a un lien que vous pouvez partager."
 
-#: aperisolve/templates/index.html:95
+#: aperisolve/templates/index.html:38
 msgid "Nothing found?"
 msgstr "Rien trouvé ?"
 
-#: aperisolve/templates/index.html:96
+#: aperisolve/templates/index.html:39
 #, python-format
 msgid ""
 "An empty result does not prove that the file is clean. Look at each bit "
@@ -646,7 +591,77 @@ msgstr "Rechercher dans le wiki…"
 msgid "Search the wiki"
 msgstr "Rechercher dans le wiki"
 
-#: aperisolve/templates/wiki.html:78
+#: aperisolve/templates/wiki.html:79
 msgid "Page navigation"
 msgstr "Navigation des pages"
+
+#: aperisolve/templates/partials/upload_form.html:8
+#, python-format
+msgid "Run %(tool)s online"
+msgstr "Lancer %(tool)s en ligne"
+
+#: aperisolve/templates/partials/upload_form.html:10
+#, python-format
+msgid ""
+"%(tool)s runs on your file together with every other Aperi'Solve tool "
+"that supports its format. All the results are shown on one page."
+msgstr ""
+"%(tool)s est lancé sur votre fichier avec tous les autres outils "
+"d'Aperi'Solve compatibles avec son format. Tous les résultats s'affichent"
+" sur une seule page."
+
+#: aperisolve/templates/partials/upload_form.html:13
+msgid "What is this?"
+msgstr "Qu'est-ce que c'est ?"
+
+#: aperisolve/templates/partials/upload_form.html:15
+msgid ""
+"Aperi'Solve is an online platform which performs layer analysis on "
+"images.\n"
+"      The platform also uses zsteg, steghide, outguess, exiftool, "
+"binwalk, foremost and strings\n"
+"      for deeper steganography analysis. Supports: PNG, JPG, GIF, BMP, "
+"JPEG, JFIF, JPE, TIFF..."
+msgstr ""
+"Aperi'Solve est une plateforme en ligne qui effectue une analyse par "
+"calques des images. La plateforme utilise également zsteg, steghide, "
+"outguess, exiftool, binwalk, foremost et strings pour une analyse de "
+"stéganographie plus poussée. Formats supportés : PNG, JPG, GIF, BMP, "
+"JPEG, JFIF, JPE, TIFF..."
+
+#: aperisolve/templates/partials/upload_form.html:24
+msgid "File"
+msgstr "Fichier"
+
+#: aperisolve/templates/partials/upload_form.html:26
+msgid "📂 Drag and drop a file here or click to select"
+msgstr "📂 Glissez-déposez un fichier ici ou cliquez pour sélectionner"
+
+#: aperisolve/templates/partials/upload_form.html:31
+msgid "Choose a file"
+msgstr "Choisir un fichier"
+
+#: aperisolve/templates/partials/upload_form.html:38
+msgid "Password"
+msgstr "Mot de passe"
+
+#: aperisolve/templates/partials/upload_form.html:38
+msgid "(optional)"
+msgstr "(optionnel)"
+
+#: aperisolve/templates/partials/upload_form.html:39
+msgid "Enter password if required"
+msgstr "Entrez un mot de passe si nécessaire"
+
+#: aperisolve/templates/partials/upload_form.html:46
+msgid "Deep analysis"
+msgstr "Analyse approfondie"
+
+#: aperisolve/templates/partials/upload_form.html:46
+msgid "(slower, more thorough)"
+msgstr "(plus lente, plus complète)"
+
+#: aperisolve/templates/partials/upload_form.html:52
+msgid "Analyze File"
+msgstr "Analyser le fichier"
 

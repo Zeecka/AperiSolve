@@ -1,0 +1,68 @@
+{#- Upload form and the results section aperisolve.js fills in, shared by the
+    home page and the wiki tool pages. Set `upload_tool` to the tool's name to
+    introduce that tool instead of Aperi'Solve itself. -#}
+<form id="upload-form" class="card p-4 mb-4" method="POST" enctype="multipart/form-data">
+  <!-- Description Section -->
+  <section class="mb-4">
+    {% if upload_tool %}
+    <h2 class="h4 mb-3 question">{{ _("Run %(tool)s online", tool=upload_tool) }}</h2>
+    <p class="text-light-emphasis mb-0">
+      {{ _("%(tool)s runs on your file together with every other Aperi'Solve tool that supports its format. All the results are shown on one page.", tool=upload_tool) }}
+    </p>
+    {% else %}
+    <h2 class="h4 mb-3 question">{{ _("What is this?") }}</h2>
+    <p class="text-light-emphasis mb-0">
+      {{ _("Aperi'Solve is an online platform which performs layer analysis on images.
+      The platform also uses zsteg, steghide, outguess, exiftool, binwalk, foremost and strings
+      for deeper steganography analysis. Supports: PNG, JPG, GIF, BMP, JPEG, JFIF, JPE, TIFF...") }}
+    </p>
+    {% endif %}
+  </section>
+
+  <!-- Drop Zone -->
+  <div class="mb-3">
+    <label for="image" class="form-label visually-hidden">{{ _("File") }}</label>
+    <div id="drop-zone" class="drop-zone border border-2 border-dashed rounded-3 p-4 text-center">
+      <p id="drag-msg" class="mb-3">{{ _("📂 Drag and drop a file here or click to select") }}</p>
+      <input type="file" id="image" name="image" class="visually-hidden" required>
+      {# No aria-label: the visible text is the accessible name. An aria-label
+         would override it, and voice-control users say what they see. #}
+      <button type="button" class="btn" id="browse-btn">
+        <i class="fa fa-folder-open me-2"></i>{{ _("Choose a file") }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Password Field -->
+  <div class="mb-3">
+    <label for="password" class="form-label">{{ _("Password") }} <small class="text-muted">{{ _("(optional)") }}</small></label>
+    <input class="form-control" type="text" name="password" id="password" placeholder="{{ _('Enter password if required') }}">
+  </div>
+
+  <!-- Deep Analysis Toggle -->
+  <div class="form-check form-switch mb-4">
+    <input class="form-check-input" type="checkbox" role="switch" id="deep">
+    <label class="form-check-label" for="deep">
+      {{ _("Deep analysis") }} <small class="text-muted">{{ _("(slower, more thorough)") }}</small>
+    </label>
+  </div>
+
+  <!-- Submit Button -->
+  <button type="submit" class="btn btn-primary btn-lg w-100">
+    <i class="fa fa-upload me-2"></i>{{ _("Analyze File") }}
+  </button>
+
+  <!-- Progress Bar -->
+  <div class="progress mt-3 d-none" id="progress-container" role="progressbar" aria-label="Upload progress">
+    <div class="progress-bar progress-bar-striped progress-bar-animated" id="progress-bar" style="width: 0%">
+      0%
+    </div>
+  </div>
+</form>
+
+<!-- Results Section -->
+<section id="result" class="results-section pb-4">
+  <div id="result-infos" class="mb-4"></div>
+  <div id="result-analyzers" class="mb-4" aria-live="polite"></div>
+  <div id="result-removal" class="mb-4"></div>
+</section>

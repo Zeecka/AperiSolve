@@ -48,6 +48,9 @@ MARKDOWN_EXTENSION_CONFIGS = {
 # A page under ``techniques/images`` lands in the ``techniques`` section.
 SECTION_ORDER = ["", "cheatsheet", "techniques", "tools"]
 
+# Tool pages that embed the upload form, with the tool name shown above it.
+UPLOAD_FORM_PAGES = {"tools/zsteg": "zsteg", "tools/steghide": "steghide"}
+
 wiki_bp = Blueprint("wiki", __name__)
 register_lang_handling(wiki_bp)
 
@@ -302,6 +305,7 @@ def _render(slug: str) -> str:
         nav_groups=_nav_groups(nav),
         prev_page=prev_page,
         next_page=next_page,
+        upload_tool=UPLOAD_FORM_PAGES.get(slug),
     )
 
 

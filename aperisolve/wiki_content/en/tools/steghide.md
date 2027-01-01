@@ -1,5 +1,6 @@
-Title: steghide - Extract Hidden Data from JPEG and BMP
-Description: How steghide hides and extracts data in JPEG, BMP, WAV and AU files, how Aperi'Solve runs it with your password, and how to crack passphrases.
+Title: steghide Online - Extract Data from JPEG and BMP
+Description: Run steghide online on a JPEG, BMP, WAV or AU file with your password. How it hides and extracts data, how to read its output, and how to crack passphrases.
+NavTitle: steghide
 Order: 110
 
 # steghide

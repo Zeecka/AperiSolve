@@ -84,6 +84,17 @@ def test_server_never_injects_ad_markup(client: FlaskClient) -> None:
     assert "data-ad-slot" not in html
 
 
+def test_upload_form_only_on_two_tool_pages(client: FlaskClient) -> None:
+    """The zsteg and steghide pages embed the home page form; other pages do not."""
+    with_form = {"/", "/wiki/tools/zsteg", "/wiki/tools/steghide", "/fr/wiki/tools/zsteg"}
+    without_form = {"/wiki/", "/wiki/tools/binwalk", "/cheatsheet"}
+    for path in with_form | without_form:
+        html = client.get(path).get_data(as_text=True)
+        expected = int(path in with_form)
+        for element_id in ("upload-form", "browse-btn", "result-analyzers"):
+            assert html.count(f'id="{element_id}"') == expected, (path, element_id)
+
+
 def test_wiki_heading_permalinks(client: FlaskClient) -> None:
     """Headings get clickable ¶ permalinks wired to their ids."""
     html = client.get("/wiki/techniques/images").get_data(as_text=True)
