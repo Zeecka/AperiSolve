@@ -29,6 +29,19 @@ def test_language_prefixes_render_translated(client: FlaskClient) -> None:
         assert f'lang="{path.strip("/")}"' in html
 
 
+def test_home_has_one_translated_h1_and_in_language_links(client: FlaskClient) -> None:
+    """The home page has a single H1 and links to the guides in its own language."""
+    english = "Online steganography decoder and image analyzer"
+    guides = ["/cheatsheet", "/wiki/methodology"]
+    guides += [f"/wiki/tools/{tool}" for tool in ("zsteg", "steghide", "binwalk", "exiftool")]
+    for prefix in ("", *(f"/{lang}" for lang in PREFIX_LANGS)):
+        html = client.get(f"{prefix}/").get_data(as_text=True)
+        assert html.count("<h1") == 1, prefix
+        assert (english in html) is (prefix == ""), prefix
+        for guide in guides:
+            assert f'<a href="{prefix}{guide}">' in html, (prefix, guide)
+
+
 def test_unsupported_language_prefix_is_404(client: FlaskClient) -> None:
     """Unknown prefixes are not swallowed by the language converter."""
     assert client.get("/xx/").status_code == 404
