@@ -25,6 +25,7 @@ from werkzeug.wrappers.response import Response as WerkzeugResponse
 from .analyzers.registry import archive_tools, tool_order
 from .cheatsheet import cheatsheet_bp, cheatsheet_lastmod
 from .config import (
+    ADSENSE_TOP_SLOT,
     AI_PANEL_ENABLED,
     CLEANUP_INTERVAL_SECONDS,
     CUSTOM_EXTERNAL_SCRIPT,
@@ -91,6 +92,7 @@ def _configure_app(app: Flask) -> None:
     app.config["JSON_SORT_KEYS"] = False
     app.config["PROJECT_VERSION"] = PROJECT_VERSION
     app.config["CUSTOM_EXTERNAL_SCRIPT"] = CUSTOM_EXTERNAL_SCRIPT
+    app.config["ADSENSE_TOP_SLOT"] = ADSENSE_TOP_SLOT
     app.config["AI_PANEL_ENABLED"] = AI_PANEL_ENABLED
     app.config["SQLALCHEMY_DATABASE_URI"] = DB_URI
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False

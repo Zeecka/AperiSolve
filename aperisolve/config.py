@@ -60,6 +60,7 @@ IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff"]
 
 GOOGLE_ADS_TXT = getenv("GOOGLE_ADS_TXT", "")
 CUSTOM_EXTERNAL_SCRIPT = getenv("CUSTOM_EXTERNAL_SCRIPT", "")
+ADSENSE_TOP_SLOT = getenv("ADSENSE_TOP_SLOT", "")
 
 # "Ask AI" panel on the result page. Bring-your-own-key: the browser talks to
 # the LLM provider directly, so neither the key nor the analyzer output ever

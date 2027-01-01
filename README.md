@@ -149,8 +149,8 @@ Then open http://localhost:5000/.
 Ads and analytics are off by default. Every integration
 (`CUSTOM_EXTERNAL_SCRIPT`, `GOOGLE_ADS_TXT`, `SITE_BASE_URL`, Sentry) is opt-in
 through the environment variables documented in [`.env.example`](.env.example).
-The app never injects ad markup itself: `CUSTOM_EXTERNAL_SCRIPT` loads the
-AdSense script and placement is left to Auto ads.
+`CUSTOM_EXTERNAL_SCRIPT` loads the AdSense script, which places Auto ads;
+`ADSENSE_TOP_SLOT` adds one manual unit under the page header.
 
 ## Architecture
 

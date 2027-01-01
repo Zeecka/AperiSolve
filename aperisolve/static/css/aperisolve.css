@@ -111,6 +111,14 @@ body {
     text-rendering: optimizeLegibility;
 }
 
+/* The box keeps its height even when no ad is served. */
+.ad-container,
+.ad-container .adsbygoogle {
+    display: block;
+    width: 100%;
+    height: 280px;
+}
+
 /* ======== Typography & Header ======== */
 h1, h2, h3, h4, h5, h6,
 strong, .highlight {
@@ -1456,6 +1464,7 @@ footer::before {
     .row > aside,
     nav[aria-label="breadcrumb"],
     .breadcrumb,
+    .ad-container,
     .adsbygoogle,
     .copy-icon,
     .wiki-print-btn,

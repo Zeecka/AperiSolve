@@ -2,6 +2,7 @@
 
 import json
 
+from flask import Flask
 from flask.testing import FlaskClient
 
 from aperisolve.analyzers.registry import discover_analyzers
@@ -78,11 +79,27 @@ def test_sitemap_lists_wiki_pages(client: FlaskClient) -> None:
         assert page.path in xml
 
 
-def test_server_never_injects_ad_markup(client: FlaskClient) -> None:
-    """No ad markup is server-rendered: placement is left to AdSense Auto ads."""
+def test_no_ad_markup_by_default(client: FlaskClient) -> None:
+    """Without a configured slot, no ad markup is server-rendered."""
     html = client.get("/wiki/tools/zsteg").get_data(as_text=True)
     assert "adsbygoogle" not in html
     assert "data-ad-slot" not in html
+
+
+def test_top_ad_needs_slot_and_loader(app: Flask, client: FlaskClient) -> None:
+    """The top unit renders once, above the form, only when fully configured."""
+    app.config["ADSENSE_TOP_SLOT"] = "1234567890"
+    assert "data-ad-slot" not in client.get("/").get_data(as_text=True)
+
+    app.config["CUSTOM_EXTERNAL_SCRIPT"] = "https://ads.test/js?client=ca-pub-42&x=1"
+    for path in ("/", "/wiki/tools/zsteg", "/wiki/tools/binwalk", "/cheatsheet"):
+        html = client.get(path).get_data(as_text=True)
+        assert html.count('data-ad-slot="1234567890"') == 1, path
+        assert 'data-ad-client="ca-pub-42"' in html, path
+    home = client.get("/").get_data(as_text=True)
+    assert home.index("data-ad-slot") < home.index('id="upload-form"')
+    # AdSense forbids ads on pages without content.
+    assert "data-ad-slot" not in client.get("/no-such-page").get_data(as_text=True)
 
 
 def test_upload_form_only_on_two_tool_pages(client: FlaskClient) -> None:

@@ -1,0 +1,9 @@
+{#- Manual AdSense unit in a fixed-height box, so it never moves the page (CLS).
+    Exclude the same area from Auto ads in AdSense, or two ads can stack here. -#}
+{% set client = config["CUSTOM_EXTERNAL_SCRIPT"].partition("client=")[2].partition("&")[0] %}
+{% if config["ADSENSE_TOP_SLOT"] and client %}
+<div class="ad-container mb-4">
+  <ins class="adsbygoogle" data-ad-client="{{ client }}" data-ad-slot="{{ config["ADSENSE_TOP_SLOT"] }}" data-full-width-responsive="false"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+{% endif %}

@@ -36,6 +36,7 @@
 {% block background %}{% endblock %}
 {% block background_scripts %}{% endblock %}
 {% block body_content %}
+{% include 'partials/top_ad.html' %}
 <div class="row">
   <aside class="col-lg-3 mb-4 {{ 'order-last order-lg-first mt-4 mt-lg-0' if upload_tool }}">
     <nav class="wiki-sidebar card p-3" aria-label="{{ _("Wiki navigation") }}">

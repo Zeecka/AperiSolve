@@ -146,6 +146,7 @@ jobs:
             REMOVAL_MIN_AGE_SECONDS=${{ vars.REMOVAL_MIN_AGE_SECONDS }}
             GOOGLE_ADS_TXT=${{ vars.GOOGLE_ADS_TXT }}
             CUSTOM_EXTERNAL_SCRIPT=${{ vars.CUSTOM_EXTERNAL_SCRIPT }}
+            ADSENSE_TOP_SLOT=${{ vars.ADSENSE_TOP_SLOT }}
             SITE_BASE_URL=${{ vars.SITE_BASE_URL }}
             FLASK_DEBUG=${{ vars.FLASK_DEBUG }}
             REDIS_PASSWORD=${{ secrets.REDIS_PASSWORD }}
