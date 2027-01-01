@@ -1,3 +1,15 @@
+/* Windows falls back to Consolas, which is narrower than Fira Code: the swap
+   re-wrapped lines and moved the page. Give it Fira Code's metrics. Other
+   systems' monospace fonts already have the same width. */
+@font-face {
+    font-family: 'Fira Code Fallback';
+    src: local('Consolas');
+    size-adjust: 109.13%;
+    ascent-override: 90.7%;
+    descent-override: 29.5%;
+    line-gap-override: 0%;
+}
+
 /* ======== Base Layout ======== */
 :root {
     /* Colors */
@@ -29,7 +41,7 @@
     --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.55);
 
     /* Typography */
-    --font-base: 'Fira Code', monospace;
+    --font-base: 'Fira Code', 'Fira Code Fallback', monospace;
     --font-size-base: 1rem;
 
     /* Spacing */
