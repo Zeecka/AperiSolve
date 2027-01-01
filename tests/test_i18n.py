@@ -78,6 +78,13 @@ def test_locale_cookie_beats_accept_language(client: FlaskClient) -> None:
     assert "Что это?" in html
 
 
+def test_logo_keeps_the_language(client: FlaskClient) -> None:
+    """The header logo links to the home page of the current language."""
+    for path, home in (("/", "/"), ("/wiki/", "/"), ("/fr/", "/fr/"), ("/de/wiki/", "/de/")):
+        html = client.get(path).get_data(as_text=True)
+        assert f'text-decoration-none" href="{home}"' in html, path
+
+
 def test_js_catalog_injected(client: FlaskClient) -> None:
     """window.I18N carries the translated client-side strings."""
     html = client.get("/fr/").get_data(as_text=True)
