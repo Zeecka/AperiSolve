@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 12:52+0100\n"
+"POT-Creation-Date: 2027-01-01 12:53+0100\n"
 "PO-Revision-Date: 2026-07-05 13:23+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -360,7 +360,7 @@ msgstr ""
 "Aperi'Solve?"
 
 #: aperisolve/templates/base.html:64 aperisolve/templates/footer.html:39
-#: aperisolve/templates/wiki.html:65 aperisolve/wiki.py:242
+#: aperisolve/templates/wiki.html:66 aperisolve/wiki.py:242
 msgid "Wiki"
 msgstr "Wiki"
 
@@ -390,17 +390,17 @@ msgstr "Navegación principal"
 msgid "Image preview"
 msgstr "Vista previa de la imagen"
 
-#: aperisolve/templates/cheatsheet.html:41 aperisolve/templates/wiki.html:64
+#: aperisolve/templates/cheatsheet.html:41 aperisolve/templates/wiki.html:65
 msgid "Home"
 msgstr "Inicio"
 
-#: aperisolve/templates/cheatsheet.html:47 aperisolve/templates/wiki.html:71
+#: aperisolve/templates/cheatsheet.html:47 aperisolve/templates/wiki.html:72
 msgid "This page has not been translated yet; showing the English version."
 msgstr "Esta página aún no ha sido traducida; se muestra la versión en inglés."
 
 #: aperisolve/templates/cheatsheet.html:56
-#: aperisolve/templates/cheatsheet.html:57 aperisolve/templates/wiki.html:95
-#: aperisolve/templates/wiki.html:96
+#: aperisolve/templates/cheatsheet.html:57 aperisolve/templates/wiki.html:96
+#: aperisolve/templates/wiki.html:97
 msgid "On this page"
 msgstr "En esta página"
 
@@ -425,6 +425,14 @@ msgstr ""
 "Decodificador de esteganografía en línea gratuito: planos de bits, zsteg,"
 " steghide, binwalk, exiftool, foremost, outguess y más en imágenes PNG, "
 "JPG, GIF, BMP, TIFF y WebP."
+
+#: aperisolve/templates/index.html:15
+msgid ""
+"Online platform performing layer analysis and steganography detection on "
+"images with zsteg, steghide, binwalk, exiftool and more."
+msgstr ""
+"Plataforma en línea de análisis por capas y detección de esteganografía "
+"en imágenes con zsteg, steghide, binwalk, exiftool y más."
 
 #: aperisolve/templates/index.html:25
 msgid "Online steganography decoder and image analyzer"
@@ -587,19 +595,19 @@ msgstr "Aún no hay envíos para explorar."
 msgid "Analyze an image"
 msgstr "Analizar una imagen"
 
-#: aperisolve/templates/wiki.html:40
+#: aperisolve/templates/wiki.html:41
 msgid "Wiki navigation"
 msgstr "Navegación del wiki"
 
-#: aperisolve/templates/wiki.html:43
+#: aperisolve/templates/wiki.html:44
 msgid "Search the wiki…"
 msgstr "Buscar en la wiki…"
 
-#: aperisolve/templates/wiki.html:44
+#: aperisolve/templates/wiki.html:45
 msgid "Search the wiki"
 msgstr "Buscar en la wiki"
 
-#: aperisolve/templates/wiki.html:79
+#: aperisolve/templates/wiki.html:80
 msgid "Page navigation"
 msgstr "Navegación de páginas"
 

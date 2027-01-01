@@ -301,6 +301,7 @@ def _render(slug: str) -> str:
         page=page,
         is_fallback=is_fallback,
         canonical_path=canonical_path,
+        content_lang=DEFAULT_LANG if is_fallback else lang,
         alternates=alternates,
         nav_groups=_nav_groups(nav),
         prev_page=prev_page,

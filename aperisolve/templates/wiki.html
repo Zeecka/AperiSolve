@@ -11,7 +11,8 @@
   "@type": "TechArticle",
   "headline": {{ page.title | tojson }},
   "description": {{ (page.description or page.title) | tojson }},
-  "url": "{{ base_url }}{{ page.path }}",
+  "url": "{{ base_url }}{{ canonical_path }}",
+  "inLanguage": "{{ content_lang }}",
   "publisher": {
     "@type": "Organization",
     "name": "Aperi'Solve",
@@ -26,7 +27,7 @@
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Aperi'Solve", "item": "{{ base_url }}/"},
     {"@type": "ListItem", "position": 2, "name": "Wiki", "item": "{{ base_url }}/wiki/"},
-    {"@type": "ListItem", "position": 3, "name": {{ page.title | tojson }}, "item": "{{ base_url }}{{ page.path }}"}
+    {"@type": "ListItem", "position": 3, "name": {{ page.title | tojson }}, "item": "{{ base_url }}{{ canonical_path }}"}
   ]
 }
 </script>

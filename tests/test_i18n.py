@@ -1,5 +1,7 @@
 """Tests for internationalized routing, locale selection and wiki fallback."""
 
+import json
+import re
 from pathlib import Path
 
 from babel.messages.pofile import read_po
@@ -81,6 +83,33 @@ def test_translated_wiki_page_is_indexable(client: FlaskClient) -> None:
     assert f'rel="canonical" href="{url}"' in html
     assert f'hreflang="fr" href="{url}"' in html
     assert 'name="robots"' not in html
+
+
+def _json_ld(client: FlaskClient, path: str) -> list[dict]:
+    """Parse every JSON-LD block of a page."""
+    html = client.get(path).get_data(as_text=True)
+    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.DOTALL)
+    return [json.loads(block) for block in blocks]
+
+
+def test_wiki_json_ld_follows_the_translation(client: FlaskClient) -> None:
+    """Structured data gives the canonical URL and the language of the content."""
+    slug = "/wiki/what-is-steganography"
+    cases = {slug: (slug, "en"), f"/fr{slug}": (f"/fr{slug}", "fr"), f"/de{slug}": (slug, "en")}
+    for path, (canonical, lang) in cases.items():
+        article, breadcrumb = _json_ld(client, path)
+        assert article["url"] == f"http://localhost{canonical}", path
+        assert article["inLanguage"] == lang, path
+        assert breadcrumb["itemListElement"][-1]["item"] == article["url"], path
+
+
+def test_home_json_ld_description_is_translated(client: FlaskClient) -> None:
+    """The home page structured data is written in the language of the page."""
+    descriptions = {
+        _json_ld(client, path)[0]["description"]
+        for path in ("/", *(f"/{lang}/" for lang in PREFIX_LANGS))
+    }
+    assert len(descriptions) == len(SUPPORTED_LANGS)
 
 
 def test_sitemap_lists_only_real_translations(client: FlaskClient) -> None:
