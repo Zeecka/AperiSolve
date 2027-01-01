@@ -81,7 +81,7 @@ The in-app wiki (`/wiki/`) is plain Markdown — the easiest way to contribute:
   standalone [cheatsheet](#-cheatsheet--decision-tree-map) decision tree feed
   into per-medium `techniques/` pages, which cross-link to the per-analyzer
   `tools/` pages. Improvements and corrections are welcome, as are translations
-  (the non-English wiki is currently English-only and falls back automatically).
+  (untranslated pages fall back to English automatically).
 
 ### 🗺️ Cheatsheet & decision-tree map
 
@@ -121,8 +121,8 @@ Portuguese. Machine-translated drafts are welcome; native review even more so.
   mirrors the same way under `cheatsheet_content/<lang>/`). Untranslated pages
   automatically fall back to English with a banner, canonicalize to the
   English URL and stay out of the sitemap — so partial translations are
-  fine. The wiki content is currently **English-only** (the previous
-  translations were retired when the wiki was restructured), so translating
+  fine. Only `what-is-steganography` has a French version today (the
+  previous translations were retired when the wiki was restructured), so translating
   any page under `wiki_content/en/` into another language is a high-impact
   contribution. Mirror the English path exactly under the target language.
 - Adding a new language: add its code to `PREFIX_LANGS` in

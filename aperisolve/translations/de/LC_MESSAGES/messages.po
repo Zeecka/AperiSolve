@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 12:50+0100\n"
+"POT-Creation-Date: 2027-01-01 12:52+0100\n"
 "PO-Revision-Date: 2026-07-05 13:23+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: de\n"
@@ -469,10 +469,19 @@ msgstr ""
 "Dateien werden ebenfalls angenommen, mit Spektrogramm und PDF-Werkzeugen."
 
 #: aperisolve/templates/index.html:31
+#, python-format
+msgid ""
+"New to the subject? Read <a href=\"%(prefix)s/wiki/what-is-"
+"steganography\">what is steganography?</a>"
+msgstr ""
+"Neu im Thema? Lesen Sie <a href=\"%(prefix)s/wiki/what-is-"
+"steganography\">was Steganographie ist</a>"
+
+#: aperisolve/templates/index.html:32
 msgid "How to use it"
 msgstr "So funktioniert es"
 
-#: aperisolve/templates/index.html:33
+#: aperisolve/templates/index.html:34
 msgid ""
 "Choose the original file. A screenshot or a copy sent through a chat app "
 "is often recompressed, which destroys the hidden data."
@@ -481,7 +490,7 @@ msgstr ""
 "verschickte Kopie ist oft neu komprimiert, und das zerstört die "
 "versteckten Daten."
 
-#: aperisolve/templates/index.html:34
+#: aperisolve/templates/index.html:35
 msgid ""
 "Add the password if you have one. steghide, OpenStego, jpseek and "
 "OutGuess will try it."
@@ -489,13 +498,13 @@ msgstr ""
 "Geben Sie das Passwort ein, falls Sie eines haben. steghide, OpenStego, "
 "jpseek und OutGuess probieren es aus."
 
-#: aperisolve/templates/index.html:35
+#: aperisolve/templates/index.html:36
 msgid "Turn on deep analysis to add the slower tools, OutGuess and stegoveritas."
 msgstr ""
 "Aktivieren Sie die Tiefenanalyse, um die langsameren Werkzeuge OutGuess "
 "und stegoveritas hinzuzufügen."
 
-#: aperisolve/templates/index.html:36
+#: aperisolve/templates/index.html:37
 msgid ""
 "Start the analysis. The results appear as each tool finishes, and the "
 "result page has a link you can share."
@@ -503,11 +512,11 @@ msgstr ""
 "Starten Sie die Analyse. Die Ergebnisse erscheinen, sobald ein Werkzeug "
 "fertig ist, und die Ergebnisseite hat einen Link, den Sie teilen können."
 
-#: aperisolve/templates/index.html:38
+#: aperisolve/templates/index.html:39
 msgid "Nothing found?"
 msgstr "Nichts gefunden?"
 
-#: aperisolve/templates/index.html:39
+#: aperisolve/templates/index.html:40
 #, python-format
 msgid ""
 "An empty result does not prove that the file is clean. Look at each bit "

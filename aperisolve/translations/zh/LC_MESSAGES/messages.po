@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2027-01-01 12:50+0100\n"
+"POT-Creation-Date: 2027-01-01 12:52+0100\n"
 "PO-Revision-Date: 2026-07-05 13:23+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: zh\n"
@@ -441,36 +441,43 @@ msgstr ""
 "文件，提供频谱图和 PDF 工具。"
 
 #: aperisolve/templates/index.html:31
+#, python-format
+msgid ""
+"New to the subject? Read <a href=\"%(prefix)s/wiki/what-is-"
+"steganography\">what is steganography?</a>"
+msgstr "初次接触？请阅读<a href=\"%(prefix)s/wiki/what-is-steganography\">什么是隐写术</a>"
+
+#: aperisolve/templates/index.html:32
 msgid "How to use it"
 msgstr "使用方法"
 
-#: aperisolve/templates/index.html:33
+#: aperisolve/templates/index.html:34
 msgid ""
 "Choose the original file. A screenshot or a copy sent through a chat app "
 "is often recompressed, which destroys the hidden data."
 msgstr "请选择原始文件。截图或通过聊天软件发送的副本通常会被重新压缩，隐藏的数据会因此丢失。"
 
-#: aperisolve/templates/index.html:34
+#: aperisolve/templates/index.html:35
 msgid ""
 "Add the password if you have one. steghide, OpenStego, jpseek and "
 "OutGuess will try it."
 msgstr "如果有密码，请填写。steghide、OpenStego、jpseek 和 OutGuess 会尝试使用它。"
 
-#: aperisolve/templates/index.html:35
+#: aperisolve/templates/index.html:36
 msgid "Turn on deep analysis to add the slower tools, OutGuess and stegoveritas."
 msgstr "开启深度分析，可加入较慢的工具 OutGuess 和 stegoveritas。"
 
-#: aperisolve/templates/index.html:36
+#: aperisolve/templates/index.html:37
 msgid ""
 "Start the analysis. The results appear as each tool finishes, and the "
 "result page has a link you can share."
 msgstr "开始分析。每个工具完成后都会显示结果，结果页面的链接可以分享。"
 
-#: aperisolve/templates/index.html:38
+#: aperisolve/templates/index.html:39
 msgid "Nothing found?"
 msgstr "什么都没找到？"
 
-#: aperisolve/templates/index.html:39
+#: aperisolve/templates/index.html:40
 #, python-format
 msgid ""
 "An empty result does not prove that the file is clean. Look at each bit "

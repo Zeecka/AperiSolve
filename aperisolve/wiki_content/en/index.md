@@ -43,7 +43,9 @@ and open a tool's guide when you need the exact command.
 
 ## Start here
 
-New to steganography challenges? Read the
+New to the subject? Start with
+[what is steganography?](/wiki/what-is-steganography). New to steganography
+challenges? Read the
 [methodology](/wiki/methodology) once, then drive every challenge from the
 [cheatsheet](/cheatsheet). New to Aperi'Solve itself? See
 [getting started](/wiki/getting-started).

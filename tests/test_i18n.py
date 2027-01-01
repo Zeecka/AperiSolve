@@ -32,7 +32,7 @@ def test_language_prefixes_render_translated(client: FlaskClient) -> None:
 def test_home_has_one_translated_h1_and_in_language_links(client: FlaskClient) -> None:
     """The home page has a single H1 and links to the guides in its own language."""
     english = "Online steganography decoder and image analyzer"
-    guides = ["/cheatsheet", "/wiki/methodology"]
+    guides = ["/cheatsheet", "/wiki/methodology", "/wiki/what-is-steganography"]
     guides += [f"/wiki/tools/{tool}" for tool in ("zsteg", "steghide", "binwalk", "exiftool")]
     for prefix in ("", *(f"/{lang}" for lang in PREFIX_LANGS)):
         html = client.get(f"{prefix}/").get_data(as_text=True)
@@ -65,7 +65,7 @@ def test_wiki_fallback_canonicalizes_to_english(client: FlaskClient) -> None:
 
 
 def test_wiki_index_falls_back_for_prefixed_lang(client: FlaskClient) -> None:
-    """Wiki content is English-only; a language prefix falls back to English."""
+    """The wiki index is not translated; a language prefix falls back to English."""
     response = client.get("/fr/wiki/")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
@@ -73,11 +73,23 @@ def test_wiki_index_falls_back_for_prefixed_lang(client: FlaskClient) -> None:
     assert '<meta name="robots" content="noindex">' in html
 
 
+def test_translated_wiki_page_is_indexable(client: FlaskClient) -> None:
+    """A wiki page with a French source is its own canonical, without noindex."""
+    html = client.get("/fr/wiki/what-is-steganography").get_data(as_text=True)
+    url = "http://localhost/fr/wiki/what-is-steganography"
+    assert "Qu'est-ce que la stéganographie ?" in html
+    assert f'rel="canonical" href="{url}"' in html
+    assert f'hreflang="fr" href="{url}"' in html
+    assert 'name="robots"' not in html
+
+
 def test_sitemap_lists_only_real_translations(client: FlaskClient) -> None:
     """Language URLs appear in the sitemap only when content exists."""
     xml = client.get("/sitemap.xml").get_data(as_text=True)
     assert "/fr/</loc>" in xml  # app home is translated (gettext UI strings)
-    # The wiki is English-only: fallback-only language URLs stay out.
+    assert "/fr/wiki/what-is-steganography</loc>" in xml
+    assert "/de/wiki/what-is-steganography</loc>" not in xml
+    # Fallback-only language URLs stay out.
     assert "/fr/wiki/</loc>" not in xml
     assert "/fr/wiki/cheatsheet</loc>" not in xml
     assert "/fr/wiki/tools/zsteg" not in xml
